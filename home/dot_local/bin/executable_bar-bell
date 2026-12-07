@@ -18,7 +18,7 @@ count() {   # makoctl list: JSON in older mako, plain text in newer
 }
 
 n=$(count)
-if makoctl mode | grep -qx do-not-disturb; then bell="󰂛" state="dnd"; else bell="󰂚" state="on"; fi
+if makoctl mode | grep -x do-not-disturb >/dev/null; then bell="󰂛" state="dnd"; else bell="󰂚" state="on"; fi
 
 if [ "${n:-0}" -gt 0 ]; then
     text="$bell<span foreground='#f38ba8' size='x-small' rise='5pt'>●</span>"

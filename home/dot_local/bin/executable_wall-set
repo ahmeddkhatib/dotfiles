@@ -36,7 +36,7 @@ sp_own="$sp_dir/Themes/anubis"
 if command -v spicetify >/dev/null && [ "$(cksum < "$sp_ini" 2>/dev/null || true)" != "$sp_was" ]; then
     if [ -d "$sp_ctp" ] && [ -f "$sp_ini" ]; then
         # theme.js loads palette/*.gif; spicetify can't copy a symlinked folder.
-        [ -d "$sp_own/assets/palette" ] || { mkdir -p "$sp_own/assets/palette" && cp -r "$sp_ctp/assets/mocha/." "$sp_own/assets/palette/"; } || true
+        [ -d "$sp_own/assets/palette" ] || { mkdir -p "$sp_own/assets/palette" && cp -R "$sp_ctp/assets/mocha/." "$sp_own/assets/palette/"; } || true
         mkdir -p "$state"
         # flock -o: switches run in order; the lock fd stays out of a relaunched
         # Spotify. No DevTools port: restart it (spicetify's restart doesn't, here).

@@ -17,7 +17,7 @@ bad() { printf 'FAIL %s\n' "$*"; fail=1; }
 section() { printf '== %s\n' "$*"; }
 
 mapfile -t files < <(git ls-files)
-is_shell() { head -n1 -- "$1" 2>/dev/null | grep -qE '^#!.*(/|env )(ba)?sh\b'; }
+is_shell() { head -n1 -- "$1" 2>/dev/null | grep -E '^#!.*(/|env )(ba)?sh\b' >/dev/null; }
 
 # JSON with // and /* */ comments (waybar, fastfetch); strict otherwise.
 jsonc() {
@@ -59,7 +59,7 @@ section "python: syntax"
 n=0
 for f in "${files[@]}"; do
     [[ -f $f ]] || continue
-    if [[ $f == *.py ]] || head -n1 -- "$f" | grep -q '^#!.*python'; then
+    if [[ $f == *.py ]] || head -n1 -- "$f" | grep '^#!.*python' >/dev/null; then
         python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$f" || bad "python $f"
         n=$((n + 1))
     fi
