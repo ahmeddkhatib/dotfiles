@@ -1,10 +1,12 @@
 # █▀▀ █ ▀█▀ █ █▀▀ █▄░█ █▀█ █▀█ █▀▀
 # █▄█ █ ░█░ █ █▄█ █░▀█ █▄█ █▀▄ ██▄
 #
-# Why: build and runtime artefacts (Python, Node, .NET) that must never be committed.
+# Why: build and runtime artefacts (Python, Node, .NET) and Claude Code's
+# per-project permission file, none of which may be committed.
 __pycache__/
 *.pyc
 node_modules/
 .venv/
 bin/Debug/
 obj/
+.claude/settings.local.json

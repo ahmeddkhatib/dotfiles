@@ -1,15 +1,15 @@
 <!--
-▄▀█ █▀▀ █▀▀ █▄░█ ▀█▀ █▀
-█▀█ █▄█ ██▄ █░▀█ ░█░ ▄█
+█▀▀ █▀█ █▄░█ ▀█▀ █▀█ █ █▄▄ █░█ ▀█▀ █ █▄░█ █▀▀
+█▄▄ █▄█ █░▀█ ░█░ █▀▄ █ █▄█ █▄█ ░█░ █ █░▀█ █▄█
 
 Why: the rules for any AI agent (or person) changing this repo: where each
 kind of file goes, how a change is checked, and what is never done. Machine-wide
-habits live in ~/.config/agents/AGENTS.md; CLAUDE.md here links to this file.
+habits live in ~/.config/agents/AGENTS.md; .claude/CLAUDE.md imports this file.
 -->
 # Working in this repo
 
 Anubis is an Arch + Hyprland system kept as one chezmoi repo. Read
-[README.md](README.md) for what it is and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+[README.md](../README.md) for what it is and [ARCHITECTURE.md](ARCHITECTURE.md)
 for how it fits together before changing anything.
 
 ## Where things go
@@ -22,7 +22,8 @@ for how it fits together before changing anything.
 | `system/` | `/etc` files at their real paths: `common/`, `hosts/<name>/`; unit states in `units` | `system/apply --install` (by Ahmed, sudo per file) |
 | `packages/` | `*.lst`, one package per line with its reason; `packages/lists` picks them per profile | ARCH_INSTALL, `spring-clean` audit |
 | `install/` | blank disk to first login (`ARCH_INSTALL.md`), the hybrid-GPU udev script | by hand |
-| `docs/` | RUNBOOK, ARCHITECTURE, THEMING, POWER, SECURE-BOOT, `hosts/`, `adr/`, `reviews/` | read |
+| `docs/` | CONTRIBUTING (this file), RUNBOOK, ARCHITECTURE, THEMING, POWER, SECURE-BOOT, `hosts/`, `adr/`, `reviews/` | read |
+| `.claude/CLAUDE.md` | one line importing this file, so Claude Code loads it when it starts in the repo | read by Claude Code |
 | `scripts/lint` | every check CI runs | `scripts/lint`, `.github/workflows/lint.yml` |
 
 Machine-specific values go only where the profile already varies: the monitors

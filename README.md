@@ -117,9 +117,10 @@ laptop, an MSI Creator Z16, is an opt-in overlay on top
 │   └── hosts/z16/             the MSI Creator Z16 overlay
 ├── packages/              one list per profile part, a reason on every line
 ├── install/               ARCH_INSTALL.md, first-launch.sh (hybrid-GPU udev names)
-├── docs/                  RUNBOOK, ARCHITECTURE, THEMING, POWER, SECURE-BOOT, hosts/, adr/, reviews/
+├── docs/                  CONTRIBUTING (rules for changing this repo), RUNBOOK, ARCHITECTURE,
+│                          THEMING, POWER, SECURE-BOOT, hosts/, adr/, reviews/
 ├── scripts/lint           every check CI runs
-├── AGENTS.md              rules for changing this repo (CLAUDE.md links to it)
+├── .claude/CLAUDE.md      imports docs/CONTRIBUTING.md for Claude Code
 └── LICENSE, NOTICE        GPL-3.0-or-later; what came from HyDE
 ```
 
