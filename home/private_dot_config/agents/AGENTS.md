@@ -49,6 +49,9 @@ Ahmed is a software engineer (.NET, Python, Odoo): explain the why, skip basics.
 - One concern per file; each file starts with a small block banner and a
   "Why:" line.
 - One change at a time, each with a verification command and expected output.
+- Arabic text with English terms for an Odoo field (tickets, chatter): the
+  editor strips `dir`, so wrap each paragraph in U+202B…U+202C (RLE…PDF) and
+  hand it over as plain text (`wl-copy`). Never store the Arabic reversed.
 
 ## Style
 
