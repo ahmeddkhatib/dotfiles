@@ -165,7 +165,8 @@ cheap recovery ([docs/RUNBOOK.md](docs/RUNBOOK.md#recovery)).
   belong to the Z16 overlay; another machine gets none of it.
 - **HDR is off on the G5**: the driver sent HDR metadata while Hyprland rendered
   SDR and the screen went pink. Root cause not found.
-- **Battery stops improving at package C-state PC3**; cause not found.
+- **The CPU package never sleeps deeper than PC2** at idle; cause not found
+  ([POWER.md](docs/POWER.md#what-does-not-work-on-this-machine)).
 - **Security trade-offs**, accepted on a single-owner laptop: tty1 autologin with
   hyprlock as the only gate, no disk encryption, Discord's theme imported from
   GitHub on every start ([ADR 0004](docs/adr/0004-no-display-manager.md)).
