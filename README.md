@@ -19,7 +19,7 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 </p>
 <p>
   <img src="https://img.shields.io/badge/Maintained-Daily_driver-a6e3a1?style=flat-square&labelColor=313244" alt="Maintained: daily driver">
-  <img src="https://img.shields.io/badge/Idle_on_battery-17.5_W-89b4fa?style=flat-square&labelColor=313244" alt="Idle on battery: 17.5 W">
+  <img src="https://img.shields.io/badge/Idle_on_battery-13_W-89b4fa?style=flat-square&labelColor=313244" alt="Idle on battery: about 13 W">
   <img src="https://img.shields.io/badge/AUR_packages-7-f9e2af?style=flat-square&labelColor=313244" alt="AUR packages: 7">
   <img src="https://img.shields.io/badge/AI-engine--agnostic-f5c2e7?style=flat-square&labelColor=313244" alt="AI: engine-agnostic">
 </p>
@@ -60,7 +60,7 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 | 🎨 **Wallpaper-driven theme** | SUPER+Shift+T picks a theme (Catppuccin Mocha, Tokyo Night or Nordic Blue) for the neutrals; matugen derives the accents from that theme's wallpapers, so text is always readable. |
 | 🪟 **Polished, not heavy** | Blur, animations, fades to black on logout/reboot, a themed GRUB. All of it is cheap config. |
 | 🤖 **AI, my way** | `SUPER+Shift+Return` opens an agent. Crashes offer a one-click diagnosis. Swapping the engine is one line. |
-| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to 17.5 W on my laptop ([how](docs/POWER.md)). The NVIDIA GPU is unplugged from the bus on battery boots. Game mode on SUPER+G or a click on the bar. |
+| 🔋 **Laptop-aware** | Idle power on battery cut from 36.8 W to about 13 W on my laptop ([how](docs/POWER.md)). The NVIDIA GPU is unplugged from the bus on battery boots, and the Thunderbolt USB controller is allowed to sleep. Game mode on SUPER+G or a click on the bar. |
 | 🛟 **Safe to break** | Btrfs snapshots bootable from GRUB, `/etc` tracked in the repo and in etckeeper, every change previewed (`chezmoi diff`, `system/apply`). |
 | 📜 **Every line explained** | Each file starts with a banner and a `Why:` line. One concern per file. Nothing in `$HOME`'s root. |
 
@@ -161,7 +161,7 @@ cheap recovery ([docs/RUNBOOK.md](docs/RUNBOOK.md#recovery)).
   disk in its current order, and only the hybrid Intel + NVIDIA profile runs on
   real hardware; the Intel, AMD and NVIDIA profiles are checked by rendering
   and `pacman -Si` only ([ADR 0024](docs/adr/0024-vm-rehearsal-later.md)).
-- **The power numbers are one laptop's.** The 17.5 W, gpu-off and the TLP caps
+- **The power numbers are one laptop's.** The 13 W, gpu-off and the TLP settings
   belong to the Z16 overlay; another machine gets none of it.
 - **HDR is off on the G5**: the driver sent HDR metadata while Hyprland rendered
   SDR and the screen went pink. Root cause not found.
