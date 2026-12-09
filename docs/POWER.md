@@ -2,19 +2,20 @@
 █▀█ █▀█ █░█░█ █▀▀ █▀█
 █▀▀ █▄█ ▀▄▀▄▀ ██▄ █▀▄
 
-Why: how the Z16 went from 36.8 W to 17.5 W at idle on battery: each saving,
+Why: how the Z16 went from 36.8 W to about 13 W at idle on battery: each saving,
 the file that makes it, how it was measured, and what was tried and failed.
 -->
 # Power: MSI Creator Z16
 
-**Idle on battery: 36.8 W → 17.5 W, about 2.1× the runtime.** Two changes do
-most of it: the NVIDIA dGPU leaves the PCI bus on battery boots, and the
-border animation stops redrawing forever. Everything here is the `z16`
-overlay unless a row says otherwise; other machines get none of it.
+**Idle on battery: 36.8 W → about 13 W, about 2.8× the runtime.** Three
+changes do most of it: the NVIDIA dGPU leaves the PCI bus on battery boots,
+the border animation stops redrawing forever, and the Thunderbolt USB
+controller is allowed to suspend. Everything here is the `z16` overlay unless
+a row says otherwise; other machines get none of it.
 
-Measured during the power sessions (November 2026): idle, Firefox open,
-backlight at 40 %. Re-measured after the restructure: see
-[Measurements](#measurements).
+Measured during the power sessions (November 2026: 36.8 W → 17.5 W) and on
+2026-12-09 (17.5 W → 12.8 to 13.2 W): idle, Firefox open on one page,
+backlight at 40 %. Details: [Measurements](#measurements).
 
 ## Where each watt went
 
@@ -25,9 +26,14 @@ backlight at 40 %. Re-measured after the restructure: see
 | Backlight capped at 40 % on unplug | ~2.4 W | [`system/hosts/z16/etc/udev/rules.d/90-battery-brightness.rules`](../system/hosts/z16/etc/udev/rules.d/90-battery-brightness.rules) |
 | eDP-1 at 60.04 Hz, always (the G5 is the gaming screen) | ~1.6 W | [`home/.chezmoitemplates/hypr/monitors-z16.lua`](../home/.chezmoitemplates/hypr/monitors-z16.lua) |
 | TLP on battery: EPP `balance_power`, CPU capped at 60 %, no dynamic boost | not measured alone | [`system/hosts/z16/etc/tlp.d/10-z16.conf`](../system/hosts/z16/etc/tlp.d/10-z16.conf) |
+| Thunderbolt 4 USB controller (19:00.0) allowed to suspend (December 2026) | ~5.7 W (4.9 to 6.6) | [`system/hosts/z16/etc/tlp.d/10-z16.conf`](../system/hosts/z16/etc/tlp.d/10-z16.conf) |
 
-The four measured rows add up to 19.3 W, the total saving. They were measured
-one at a time, so treat each as approximate.
+The four November rows add up to 19.3 W, that session's total saving. They
+were measured one at a time, so treat each as approximate. The Thunderbolt row
+was measured on one boot by forcing the controller awake and back (see
+[Measurements](#measurements)). It saves far more than a USB controller draws
+by itself, which suggests it also kept the CPU package from sleeping deeper;
+that is not verified (`turbostat`, in `linux-tools`, would show it).
 
 The brightness cap fires on the unplug event only: a boot that starts on
 battery keeps whatever brightness the firmware restored. Then set it yourself
@@ -74,11 +80,16 @@ TLP does the CPU and runtime-PM tuning; why TLP and not power-profiles-daemon:
 | HWP dynamic boost | on | off | off |
 | max performance | 100 % | 60 % (~3.2 GHz of 5.4) | 100 % (base clock, turbo is off) |
 
-Also in every profile: `RUNTIME_PM_ENABLE="01:00.0 01:00.1"` (TLP's nvidia
-denylist would otherwise leave the dGPU's power control on), and on `SAV` only,
-Bluetooth goes off when nothing is connected.
+Also in every profile: `RUNTIME_PM_ENABLE="01:00.0 01:00.1 19:00.0"`. TLP's
+default driver denylist (`nvidia xhci_hcd`, in `/usr/share/tlp/defaults.conf`)
+would otherwise leave the dGPU and the Thunderbolt USB controller at
+`power/control=on`. The chipset's USB controller (00:14.0) needs no entry: the
+kernel sets it to `auto` itself. On `SAV` only, Bluetooth goes off when nothing
+is connected.
 
-Check: `sudo tlp-stat -c` lists these values; `tlpctl get` shows the profile.
+Check: `sudo tlp-stat -c` lists these values; `tlpctl get` shows the profile;
+`cat /sys/bus/pci/devices/0000:19:00.0/power/runtime_status` prints `suspended`
+with nothing plugged into the USB-C ports.
 Undo: `sudo rm /etc/tlp.d/10-z16.conf && sudo tlp start`.
 
 ## Low battery
@@ -121,3 +132,11 @@ input during the 30 s.
 |---|---|---|
 | 2026-11 | before the power work | 36.8 W |
 | 2026-11 | after it | 17.5 W |
+| 2026-12-09 | same setup, nothing running, Firefox closed; Thunderbolt USB controller stuck at `control=on` | 19.4 W |
+| 2026-12-09 | controller set to `auto` (not the standard conditions: one Firefox tab at 25 % CPU with audio open) | 17.7 W |
+| 2026-12-09 | after a reboot with `19:00.0` in the TLP drop-in; standard conditions, 3 to 6 min uptime, battery 60 % (two runs of the loop) | 12.8 to 13.2 W |
+| 2026-12-09 | same boot, controller toggled: `auto`, then forced `on` (`echo on \| sudo tee /sys/bus/pci/devices/0000:19:00.0/power/control`), then `auto` again | 14.5 W, 19.4 W, 12.8 W |
+
+The first two December readings come from a one-off probe (battery watts plus
+interrupt rates), not the loop above. The toggle on one boot is what sets the
+controller's saving at 4.9 to 6.6 W.
