@@ -31,9 +31,11 @@ backlight at 40 %. Details: [Measurements](#measurements).
 The four November rows add up to 19.3 W, that session's total saving. They
 were measured one at a time, so treat each as approximate. The Thunderbolt row
 was measured on one boot by forcing the controller awake and back (see
-[Measurements](#measurements)). It saves far more than a USB controller draws
-by itself, which suggests it also kept the CPU package from sleeping deeper;
-that is not verified (`turbostat`, in `linux-tools`, would show it).
+[Measurements](#measurements)). It saves far more than a USB controller should
+draw, but none of it inside the CPU package: `turbostat` read the same package
+power and package C-states with the controller awake or suspended. Where the
+rest goes (presumably the Thunderbolt hardware the controller powers down with
+it) is not measured.
 
 The brightness cap fires on the unplug event only: a boot that starts on
 battery keeps whatever brightness the firmware restored. Then set it yourself
@@ -110,8 +112,11 @@ Check: `systemctl --user list-timers battery-notify.timer`.
   thresholds and no `platform_profile`. Battery health was 61 %.
 - **ASPM**: the FADT declares it unsupported and the BIOS keeps control.
   `pcie_aspm=force` works, but NVMe L1/L1.2 saved about 0 W, so it was dropped.
-- **Package C-states** stop at PC3 even without the dGPU. Blocker not found
-  (Thunderbolt link, CNVi, ISH or firmware are the suspects).
+- **Package C-states** go no deeper than PC2, even without the dGPU (turbostat,
+  2026-12-09: PC2 6 to 37 %, PC3 and deeper 0 %; the November notes said PC3).
+  The Thunderbolt controller is not the blocker: suspending it changed nothing
+  there. Some core is awake about half the time (`Any%C0` 34 to 62 %); the cause
+  is not found (CNVi, ISH or firmware are the remaining suspects).
 - `nvidia-smi`'s 2.86 W idle figure understates the dGPU's real cost (7.5 to
   8.3 W measured at the battery).
 
@@ -140,3 +145,20 @@ input during the 30 s.
 The first two December readings come from a one-off probe (battery watts plus
 interrupt rates), not the loop above. The toggle on one boot is what sets the
 controller's saving at 4.9 to 6.6 W.
+
+Package C-states and package power with the controller suspended and awake,
+same boot, 30 s settle after each switch, 3 samples of 5 s each (power source
+not recorded):
+
+```sh
+sudo turbostat --quiet --Summary --interval 5 --num_iterations 3
+```
+
+| 2026-12-09, controller | `Pkg%pc2` | `Pkg%pc3` and deeper | `PkgWatt` |
+|---|---|---|---|
+| `auto` | 6.0 to 24.8 % | 0 % | 10.0 to 10.5 W |
+| forced `on` | 13.4 to 36.7 % | 0 % | 10.0 to 10.2 W |
+| `auto` again | 12.1 to 20.1 % | 0 % | 10.4 to 13.8 W (a busy last sample) |
+
+`turbostat` is its own package (`pacman -S turbostat`). Its C10 column is
+`Pk%pc10`, not `Pkg%pc10`: `--show` refuses a misspelt name.
