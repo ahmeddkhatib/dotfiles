@@ -19,8 +19,13 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 </p>
 <p>
   <img src="https://img.shields.io/badge/Maintained-Daily_driver-a6e3a1?style=flat-square&labelColor=313244" alt="Maintained: daily driver">
+<<<<<<< HEAD
   <img src="https://img.shields.io/badge/Idle_on_battery-7_W-89b4fa?style=flat-square&labelColor=313244" alt="Idle on battery: about 7 W">
   <img src="https://img.shields.io/badge/AUR_packages-7-f9e2af?style=flat-square&labelColor=313244" alt="AUR packages: 7">
+=======
+  <img src="https://img.shields.io/badge/Idle_on_battery-13_W-89b4fa?style=flat-square&labelColor=313244" alt="Idle on battery: about 13 W">
+  <img src="https://img.shields.io/badge/AUR_packages-8-f9e2af?style=flat-square&labelColor=313244" alt="AUR packages: 8">
+>>>>>>> 23b6016 (packages: add beekeeper-studio-bin to dev (AUR))
   <img src="https://img.shields.io/badge/AI-engine--agnostic-f5c2e7?style=flat-square&labelColor=313244" alt="AI: engine-agnostic">
 </p>
 

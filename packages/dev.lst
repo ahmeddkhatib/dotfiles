@@ -15,3 +15,4 @@ shellcheck                  # lints this repo's shell scripts
 dotnet-sdk-10.0             # .NET 10 LTS SDK, pinned
 aspnet-runtime-10.0         # runs ASP.NET Core apps
 aspnet-targeting-pack-10.0  # builds ASP.NET Core Web APIs
+beekeeper-studio-bin        # (AUR) DB GUI for Postgres; official dbeaver needs a JVM, which can write ~/.java
