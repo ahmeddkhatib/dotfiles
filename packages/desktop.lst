@@ -49,6 +49,8 @@ ttf-cascadia-code-nerd          # kitty font (CaskaydiaCove)
 noto-fonts                      # default sans/serif, includes Arabic
 noto-fonts-emoji                # colour emoji
 wqy-microhei                    # 5 MB CJK fallback instead of 300 MB noto-fonts-cjk
+ttf-carlito                     # metric-compatible with Calibri: Word documents keep their line breaks
+ttf-caladea                     # metric-compatible with Cambria, same reason
 kitty                           # terminal
 firefox                         # browser
 thunar                          # file manager
@@ -59,6 +61,7 @@ tumbler                         # thumbnails in Thunar
 ffmpegthumbnailer               # video thumbnails for tumbler
 file-roller                     # archive engine behind thunar-archive-plugin
 mpv                             # video player
+libreoffice-fresh               # edits .docx (CV) and exports PDF; gtk3 UI follows the matugen GTK theme
 iptvnator-bin                   # (AUR) IPTV client (Xtream/M3U, EPG); in no official repo, -bin is upstream's build
 spotify-launcher                # official Spotify client, per-user install Spicetify can patch
 spicetify-cli                   # (AUR) Spotify theming; no official package can theme Spotify
