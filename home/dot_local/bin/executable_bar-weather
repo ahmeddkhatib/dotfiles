@@ -5,8 +5,8 @@
 # Why: weather for one fixed city without polling the network: waybar calls this
 # every minute, it prints the cache and asks wttr.in only when that's older than
 # TTL. A failed fetch keeps the cache, so the next poll retries.
-# Usage: bar-weather [--refresh] [--short]   (--short: "icon temp" only, the
-# full line moves to the tooltip; the laptop panel's bar uses it)
+# Usage: bar-weather [--refresh] [--short]   (--short: "icon temp | city", class
+# "short" for a smaller font; full line in the tooltip; the laptop panel's bar)
 set -uo pipefail
 
 CITY="Cairo"
@@ -34,5 +34,5 @@ fi
 # Never print an empty text: waybar would hide the module until the next poll.
 out=$(cat "$cache" 2>/dev/null) ||
     out="{\"text\": \"󰖪 --°C | ${CITY}\", \"tooltip\": \"No weather yet (offline?). Retrying every minute.\"}"
-[ -n "$short" ] && out=$(jq -c '.tooltip = .text + "\n" + .tooltip | .text |= sub("°C.*"; "°C")' <<<"$out")
+[ -n "$short" ] && out=$(jq -c '.tooltip = .text + "\n" + .tooltip | .text |= sub("°C.*\\|"; "°C |") | .class = "short"' <<<"$out")
 printf '%s\n' "$out"

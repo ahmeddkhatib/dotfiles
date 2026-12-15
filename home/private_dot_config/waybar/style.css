@@ -61,6 +61,11 @@ window#waybar {
     color: alpha(@main-fg, 0.6);
 }
 
+/* bar-weather --short (laptop panel's bar): a size down to save width */
+#custom-weather.short {
+    font-size: 10px;
+}
+
 /* Leaf: top-left + bottom-right rounded */
 #leaf, #leaf button {
     border-radius: 10pt 0 10pt 0;
