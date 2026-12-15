@@ -2,7 +2,8 @@
 # █▄█ █ ░█░ █ █▄█ █░▀█ █▄█ █▀▄ ██▄
 #
 # Why: build and runtime artefacts (Python, Node, .NET) and Claude Code's
-# per-project permission file, none of which may be committed.
+# per-project permission file, and the README's videos, none of which may be
+# committed.
 __pycache__/
 *.pyc
 node_modules/
@@ -10,3 +11,5 @@ node_modules/
 bin/Debug/
 obj/
 .claude/settings.local.json
+# README videos: uploaded through GitHub's editor (user-attachments), never committed.
+.github/assets/*.mp4
