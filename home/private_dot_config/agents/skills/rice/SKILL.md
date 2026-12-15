@@ -41,7 +41,8 @@ Two layers, both rendered by matugen on every `wall-set <image>`:
 Theme: `theme-pick` (SUPER+Shift+T) -> `theme-set <id>` (state in
 ~/.local/state/theme, gsettings light/dark) -> `wall-set` with that theme's
 last wallpaper. `theme-get [--palette|--walls|<key>]` answers "which theme".
-Wallpapers per theme: ~/Pictures/Wallpapers/<id>/ (wall-pick lists only that).
+Wallpapers per theme: ~/Pictures/Wallpapers/<id>/ (wall-pick lists only that;
+wall-step, SUPER+Alt+Right/Left, steps through it in the same order).
 New theme: a palette.json with every key of the Mocha one + a wallpaper folder.
 Also per theme: window opacity (palette.json opacity_active/inactive ->
 hypr/modules/palette.lua, read by look.lua) and the whole starship.toml

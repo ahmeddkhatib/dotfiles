@@ -34,7 +34,8 @@ prints every key with the count 3.
 
 ## What happens on a wallpaper pick
 
-`SUPER+Shift+W` (wall-pick) lists the active theme's folder; the choice goes to
+`SUPER+Shift+W` (wall-pick) lists the active theme's folder, and `SUPER+Alt+Right`
+/ `Left` (wall-step) take the next / previous image in it; either goes to
 [`wall-set`](../home/dot_local/bin/executable_wall-set):
 
 1. **Wallpaper**: `awww img` with a grow transition.

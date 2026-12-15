@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# █░█░█ ▄▀█ █░░ █░░ ▄▄ █▀ ▀█▀ █▀▀ █▀█
+# ▀▄▀▄▀ █▀█ █▄▄ █▄▄ ░░ ▄█ ░█░ ██▄ █▀▀
+#
+# Why: next / previous wallpaper without a menu (SUPER+Alt+Right / Left): the
+# current theme's folder in wall-pick's order (byte order of the name), wrapping
+# at the ends; the choice goes to wall-set.
+# Usage: wall-step next|prev
+set -euo pipefail
+
+case "${1:-}" in
+    next) step=1 ;;
+    prev) step=-1 ;;
+    *) echo "usage: wall-step next|prev" >&2; exit 2 ;;
+esac
+
+# A press while a switch still runs is dropped: both would read the same
+# current link (wall-set moves it near its end) and run matugen twice.
+exec 9> "${XDG_RUNTIME_DIR:-/tmp}/wall-step.lock"
+flock -n 9 || exit 0
+
+dir=$(readlink -f "$(theme-get --walls)")
+cur=$(readlink -f "${XDG_CACHE_HOME:-$HOME/.cache}/wall/current" 2>/dev/null || true)
+mapfile -t walls < <(find "$dir" -maxdepth 1 -type f \
+    -regextype posix-extended -iregex '.*\.(jpe?g|png|webp|gif|bmp)$' | LC_ALL=C sort)
+(( ${#walls[@]} )) || { notify-send -a theme "No wallpapers" "Add images to $dir" || true; exit 1; }
+
+# Not in this folder (none yet, or another theme's): next starts at the
+# first image, prev at the last.
+i=-1
+for k in "${!walls[@]}"; do
+    [ "${walls[k]}" = "$cur" ] && { i=$k; break; }
+done
+if (( i < 0 )); then
+    (( step > 0 )) && i=0 || i=$(( ${#walls[@]} - 1 ))
+else
+    i=$(( (i + step + ${#walls[@]}) % ${#walls[@]} ))
+fi
+
+# 9>&-: wall-set's detached Spotify refresh must not inherit (and hold) the lock.
+wall-set "${walls[i]}" 9>&-

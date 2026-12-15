@@ -90,6 +90,9 @@ bind(M("Space"), exec("hyprctl switchxkblayout all next"), "[Utility] switch key
 bind(M("SHIFT + C"), exec("hyprpicker -an"), "[Utility] colour picker to clipboard")
 bind(M("SHIFT + A"), menu("anim-pick"), "[Utility] try animation presets")
 bind(M("G"), exec("gamemode toggle && pkill -RTMIN+12 waybar"), "[Utility] game mode on / off")
+-- SUPER+Ctrl+arrows move windows; Alt is free. wall-step drops presses mid-switch.
+bind(M("ALT + Right"), exec("wall-step next"), "[Utility] next wallpaper")
+bind(M("ALT + Left"), exec("wall-step prev"), "[Utility] previous wallpaper")
 bind(M("SHIFT + S"), exec("shot region"), "[Screenshot] region")
 bind(M("CONTROL + S"), exec("shot freeze"), "[Screenshot] frozen region")
 -- locked = also on the lock screen (hyprlock); region/freeze need slurp, so not those
