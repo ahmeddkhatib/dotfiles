@@ -61,10 +61,18 @@ window#waybar {
     color: alpha(@main-fg, 0.6);
 }
 
-/* Laptop panel's bar ("name": "narrow"): text a size down to save width. The
- * menu logo (12px) and workspace dots (7px) keep theirs: two ids outrank this. */
+/* Laptop panel's bar ("name": "narrow"): everything a size down to save width.
+ * The logo and dots have their own rules (two ids), so they need three here. */
 window#waybar.narrow * {
     font-size: 10px;
+}
+
+window#waybar.narrow #accent #custom-menu {
+    font-size: 11px;
+}
+
+window#waybar.narrow #accent #workspaces button {
+    font-size: 6px;
 }
 
 /* Leaf: top-left + bottom-right rounded */
