@@ -32,7 +32,7 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 
 > **My daily driver**, built by hand on a bare Arch install. I started from HyDE's look,
 > threw away everything I didn't understand, and rebuilt the rest one layer at a time.
-> No installer, no theme engine, no background daemons: 33 short scripts and a palette
+> No installer, no theme engine, no background daemons: 34 short scripts and a palette
 > that follows the wallpaper.
 
 ## Gallery
