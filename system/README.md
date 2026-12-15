@@ -35,7 +35,7 @@ system/apply --host z16          # name the overlay yourself (--host generic: co
 | `mkinitcpio.conf.d/10-anubis.conf` | common | systemd HOOKS with grub-btrfs-overlayfs, no fsck | `mkinitcpio -P` |
 | `mkinitcpio.conf.d/20-z16.conf` | z16 | `MODULES=(i915)`: early KMS on the iGPU | `mkinitcpio -P` |
 | `default/grub.d/10-anubis.cfg` | common | 2 s menu, theme, kernel line (loglevel=3 quiet, zswap off, nowatchdog), no BOOTNEXT entries | `grub-mkconfig -o /boot/grub/grub.cfg` |
-| `default/grub.d/50-z16.cfg` | z16 | gfxmode 2560x1600 (nvidia_drm options dropped: driver defaults, D8) | `grub-mkconfig -o /boot/grub/grub.cfg` |
+| `default/grub.d/50-z16.cfg` | z16 | gfxmode 2560x1600 (nvidia_drm options dropped: driver defaults, D8); `pcie_aspm=force` so the NVMe link gets its L1 substates (ADR 0031) | `grub-mkconfig -o /boot/grub/grub.cfg` |
 | `systemd/system/gpu-off.service` | z16 | remove the RTX 4070 from PCI on battery boots | `systemctl daemon-reload`, `systemctl enable gpu-off.service` |
 | `tlp.d/10-z16.conf` | z16 | TLP profiles, EPP, turbo caps, dGPU runtime PM | `tlp start` |
 | `udev/rules.d/90-battery-brightness.rules` | z16 | cap the backlight at 40 % on unplug | `udevadm control --reload` |
