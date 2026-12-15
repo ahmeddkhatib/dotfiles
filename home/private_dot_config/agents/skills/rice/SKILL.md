@@ -55,8 +55,10 @@ palettes.secondary._40 (waybar-accents.css). 125 keeps sakura's pink and
 accepts blue -> crimson on a few wallpapers; 60 dropped both.
 Wallpaper-coloured apps: cava (cava/themes/matugen, primary -> saturated
 tertiary left to right; wall-set sends USR2), `palette` (kitty: HyDE-style
-round swatches + pill ramps of the wallpaper's matugen palettes, Pillow image
-via kitten icat; live via --dry-run, redraws on wallpaper change; showcase)
+round swatches + pill ramps of the wallpaper's source colours, ramps at each
+colour's own CIELAB chroma; --roles shows the 4 tonal-spot palettes instead,
+which look alike for any blue-dominant wall; Pillow image via kitten icat;
+live via --dry-run, redraws on wallpaper change; showcase)
 and Heroic (heroic/themes/matugen.css, read at Heroic's start; RUNBOOK).
 Apps in the theme's palette colours: Vesktop (Midnight, its variables set in
 quickCss.css from templates/vesktop-quickcss.css), Spotify (Spicetify theme
