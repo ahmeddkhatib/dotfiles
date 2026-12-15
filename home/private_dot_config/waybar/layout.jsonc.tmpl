@@ -1,0 +1,120 @@
+// █░█░█ ▄▀█ █▄█ █▄▄ ▄▀█ █▀█
+// ▀▄▀▄▀ █▀█ ░█░ █▄█ █▀█ █▀▄
+//
+// Why: HyDE's MyBar layout, every HyDE-backed module swapped for a built-in
+// one or a script in ~/.local/bin. Modules: ./modules; look: style.css.
+// Included by each bar in config.jsonc, which picks the outputs.
+// After a config change: systemctl --user restart waybar (CSS reloads itself).
+{
+  "layer": "top",
+  "height": 36,
+  "position": "top",
+  "exclusive": true,
+  "passthrough": false,
+  "reload_style_on_change": true,
+  "include": [
+    "$HOME/.config/waybar/modules/menu.jsonc",
+    "$HOME/.config/waybar/modules/hyprland.jsonc",
+    "$HOME/.config/waybar/modules/system.jsonc",
+    "$HOME/.config/waybar/modules/media.jsonc",
+    "$HOME/.config/waybar/modules/clock.jsonc",
+    "$HOME/.config/waybar/modules/notifications.jsonc",
+    "$HOME/.config/waybar/modules/pomo.jsonc",
+    "$HOME/.config/waybar/modules/weather.jsonc",
+    "$HOME/.config/waybar/modules/audio.jsonc",
+    "$HOME/.config/waybar/modules/status.jsonc",
+    "$HOME/.config/waybar/modules/tray.jsonc",
+    "$HOME/.config/waybar/modules/toggles.jsonc"
+  ],
+  // Group shapes (see style.css): pill = full pill, pill-in = half pill
+  // curving inwards, leaf / leaf-inverse = opposite rounded corners.
+  // "name#tag" reuses a shape; CSS targets the part before "#".
+  "group/pill#left1": {
+    "orientation": "inherit",
+    "modules": [
+      "group/accent",
+      "hyprland/window"
+    ]
+  },
+  // Menu + workspaces on the wallpaper accent (colours inverted, see style.css);
+  // the window title stays on the dark island fill.
+  "group/accent": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/menu",
+      "hyprland/workspaces"
+    ]
+  },
+  "group/pill#left2": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/weather"
+    ]
+  },
+  "group/leaf": {
+    "orientation": "inherit",
+    "modules": [
+      "cpu",
+      "memory"
+    ]
+  },
+  "group/pill-in": {
+    "orientation": "inherit",
+    "modules": [
+      "group/mediaplayer"
+    ]
+  },
+  "group/leaf-inverse": {
+    "orientation": "inherit",
+    "modules": [
+      "temperature#cpu"{{ if eq .hardware "z16" }},
+      "temperature#gpu"{{ end }}
+    ]
+  },
+  "group/pill#right1": {
+    "orientation": "inherit",
+    "modules": [
+      "group/hide-tray",
+      "hyprland/language",
+      "custom/keybindhint",
+      "custom/gamemode",
+      "custom/nightlight",
+      "idle_inhibitor",
+      "custom/pomo"
+    ]
+  },
+  "group/pill#right2": {
+    "orientation": "inherit",
+    "modules": [
+      "privacy",
+      "group/volumecontrol",
+{{- if .laptop }}
+      "power-profiles-daemon",
+{{- end }}
+      "custom/updates",
+      "network"{{ if .laptop }},
+      "battery"{{ end }}
+    ]
+  },
+  "group/pill#right3": {
+    "orientation": "inherit",
+    "modules": [
+      "group/clock-cal",
+      "custom/notifications"
+    ]
+  },
+  "modules-left": [
+    "group/pill#left1",
+    "group/pill#left2"
+  ],
+  "modules-center": [
+    "group/leaf",
+    "group/pill-in",
+    "group/leaf-inverse"
+  ],
+  "modules-right": [
+    "group/pill#right1",
+    "group/pill#right2",
+    "group/pill#right3"
+  ]
+}

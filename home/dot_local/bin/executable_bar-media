@@ -9,7 +9,7 @@
 set -uo pipefail
 export LC_CTYPE=C.UTF-8 # count and cut characters, not bytes (Arabic titles)
 
-WIDTH=30
+WIDTH=${1:-30} # characters; the laptop panel's bar passes a smaller one
 fmt='{{status}}'$'\t''{{title}}'$'\t''{{artist}}'
 
 emit() {

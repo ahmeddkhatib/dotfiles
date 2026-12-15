@@ -20,7 +20,7 @@ All paths below are deployed paths; edit them in the chezmoi source
 |---|---|---|
 | Hyprland | ~/.config/hypr/hyprland.lua requires modules/*.lua (monitors, input, look, animations, rules, binds, apps, autostart, gamemode) | `hyprctl reload && hyprctl configerrors` |
 | Env | ~/.config/uwsm/env, env-hyprland (read at login) | log out and in |
-| Bar | ~/.config/waybar/config.jsonc + modules/*.jsonc, style.css, theme.css | `pkill -USR2 -x waybar` |
+| Bar | ~/.config/waybar/config.jsonc (bars per output: eDP-1 trimmed) + layout.jsonc + modules/*.jsonc, style.css, theme.css | `pkill -USR2 -x waybar` |
 | Launcher/menus | ~/.config/rofi/*.rasi, scripts rofi-launch, powermenu, wall-pick, theme-pick | next launch |
 | Notifications | ~/.config/mako/config | `makoctl reload` |
 | Lock | ~/.config/hypr/hyprlock.conf (hyprlang, not Lua: its own format) | next lock |

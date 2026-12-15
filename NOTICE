@@ -21,7 +21,7 @@ or adapted from HyDE; each names its source in its first lines:
   home/private_dot_config/kitty/theme.conf
   home/private_dot_config/rofi/styles/style_*.rasi
   home/private_dot_config/rofi/{clipboard,menu,theme}.rasi
-  home/private_dot_config/waybar/config.jsonc.tmpl
+  home/private_dot_config/waybar/layout.jsonc.tmpl
   home/private_dot_config/waybar/theme.css
 
 Also adapted from HyDE's configuration (trimmed or rebuilt by hand from it;

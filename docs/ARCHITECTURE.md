@@ -126,8 +126,10 @@ colours in memory, so only they get a signal.
 
 ## 5. Bar, menus, notifications
 
-waybar's layout is `config.jsonc.tmpl` (templated: battery and backlight only
-on laptops); each module is a file under `waybar/modules/`. Custom modules are
+waybar's layout is `layout.jsonc.tmpl` (templated: battery and backlight only
+on laptops); each module is a file under `waybar/modules/`. `config.jsonc.tmpl`
+picks the outputs: on laptops eDP-1 gets its own bar with shorter title,
+weather and media text, because the full bar overlaps on its 1536 px. Custom modules are
 scripts that print one JSON line; they refresh on a timer and, for instant
 feedback, on a real-time signal the script sends: 10 weather, 11 notifications
 bell, 12 game mode, 13 night light, 14 pomodoro, 20 updates.
