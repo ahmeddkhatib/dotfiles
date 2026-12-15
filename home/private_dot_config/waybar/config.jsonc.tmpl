@@ -6,9 +6,11 @@
 // A bar's own keys win over included ones, merged per key (checked on 0.16).
 [
 {{- if .laptop }}
-  // Laptop panel: shorter window title, weather and media text.
+  // Laptop panel: shorter window title, weather and media text; "name" is the
+  // CSS class window#waybar.narrow (style.css: 10px text).
   {
     "output": "eDP-1",
+    "name": "narrow",
     "include": ["$HOME/.config/waybar/layout.jsonc"],
     "hyprland/window": { "max-length": 16 },
     "custom/weather": { "exec": "$HOME/.local/bin/bar-weather --short" },

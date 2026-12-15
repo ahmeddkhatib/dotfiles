@@ -61,8 +61,9 @@ window#waybar {
     color: alpha(@main-fg, 0.6);
 }
 
-/* bar-weather --short (laptop panel's bar): a size down to save width */
-#custom-weather.short {
+/* Laptop panel's bar ("name": "narrow"): text a size down to save width. The
+ * menu logo (12px) and workspace dots (7px) keep theirs: two ids outrank this. */
+window#waybar.narrow * {
     font-size: 10px;
 }
 
