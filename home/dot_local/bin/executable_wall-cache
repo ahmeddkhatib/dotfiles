@@ -8,29 +8,54 @@
 #   quad.png  sqre, HyDE's slanted edge   blur.png  10% size, blurred (backgrounds)
 # Source: $XDG_CACHE_HOME/wall/current, or argv[1]. wall-set runs it on every
 # change; rofi-launch only when that run failed.
-# --menu DIR: wall-pick's rows, one per image in DIR, 400x400 thumbs cached in
-#   $XDG_CACHE_HOME/wall/thumbs. --themes: theme-pick's rows ('id<TAB>name'),
-#   thumbnail = the theme's last wallpaper, else its first image.
+# --menu DIR: wall-pick's rows, one per image in DIR, 400x600 portrait thumbs
+#   cached in $XDG_CACHE_HOME/wall/thumbs. --themes: theme-pick's rows
+#   ('id<TAB>name'), a quad-edged 400x400 thumb of the theme's last wallpaper,
+#   else its first image. Thumbs have their corners rounded in the PNG.
 import hashlib
 import json
 import os
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "wall"
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 
 
-def thumb(path: Path) -> Path:
-    """Square thumbnail for the picker, keyed by the image's full path."""
-    out = cache / "thumbs" / (hashlib.sha1(str(path).encode()).hexdigest() + ".png")
+def slant(w: int, h: int) -> Image.Image:
+    """HyDE's quad mask: opaque, then a 70% fade band, then a transparent slant."""
+    mask = Image.new("L", (w, h), 255)
+    draw = ImageDraw.Draw(mask)
+    k = w / 500
+    draw.polygon([(400 * k, h), (w, h), (w, 0), (450 * k, 0)], fill=int(255 * 0.3))
+    draw.polygon([(w, h), (w, 0), (450 * k, h)], fill=0)
+    return mask
+
+
+def rounded(w: int, h: int) -> Image.Image:
+    """Mask with rounded corners, about the cards' radius at the size rofi shows."""
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=w // 11, fill=255)
+    return mask
+
+
+SHAPES = {"tall": (400, 600), "quad": (400, 400)}  # wall-pick 2:3, theme-pick square
+
+
+def thumb(path: Path, shape: str) -> Path:
+    """Picker thumbnail, keyed by the image's full path and the shape."""
+    key = hashlib.sha1(f"{path}\0{shape}".encode()).hexdigest()
+    out = cache / "thumbs" / (key + ".png")
     if not out.exists() or out.stat().st_mtime < path.stat().st_mtime:
         out.parent.mkdir(parents=True, exist_ok=True)
         im = Image.open(path)
         im.seek(0)
-        im = ImageOps.fit(im.convert("RGB"), (400, 400), Image.LANCZOS)
+        size = SHAPES[shape]
+        im = ImageOps.fit(im.convert("RGB"), size, Image.LANCZOS)
+        mask = rounded(*size)
+        im.putalpha(ImageChops.darker(mask, slant(*size)) if shape == "quad" else mask)
         tmp = out.with_name(f"{out.stem}.{os.getpid()}.tmp.png")  # per process: runs can overlap
         im.save(tmp, compress_level=1)
         tmp.replace(out)
@@ -40,7 +65,7 @@ def thumb(path: Path) -> Path:
 def menu(root: Path) -> None:
     """rofi rows: 'name\\0icon\\x1fthumb', one per image in root."""
     for f in sorted(f for f in root.iterdir() if f.is_file() and f.suffix.lower() in EXTS):
-        print(f"{f.stem}\0icon\x1f{thumb(f)}")
+        print(f"{f.stem}\0icon\x1f{thumb(f, 'tall')}")
 
 
 def themes() -> None:
@@ -55,7 +80,7 @@ def themes() -> None:
         pics = sorted(f for f in (walls / d.name).glob("*") if f.suffix.lower() in EXTS)
         pic = last.resolve() if last.exists() else (pics[0] if pics else None)
         row = f"{d.name}\t{name}" + ("" if pics else " (no wallpapers)")
-        print(row + (f"\0icon\x1f{thumb(pic)}" if pic else ""))
+        print(row + (f"\0icon\x1f{thumb(pic, 'quad')}" if pic else ""))
 
 
 if len(sys.argv) == 2 and sys.argv[1] == "--themes":
@@ -88,13 +113,8 @@ sqre = ImageOps.fit(img, (500, 500), Image.LANCZOS, centering=(0.5, 0.5))
 blur = img.resize((max(1, img.width // 10), max(1, img.height // 10)), Image.LANCZOS)
 blur = blur.filter(ImageFilter.GaussianBlur(3))
 
-# HyDE's quad mask: opaque, then a 70% fade band, then a transparent slant.
-mask = Image.new("L", (500, 500), 255)
-draw = ImageDraw.Draw(mask)
-draw.polygon([(400, 500), (500, 500), (500, 0), (450, 0)], fill=int(255 * 0.3))
-draw.polygon([(500, 500), (500, 0), (450, 500)], fill=0)
 quad = sqre.copy()
-quad.putalpha(mask)
+quad.putalpha(slant(500, 500))
 
 save(thmb, "thmb.png")
 save(sqre, "sqre.png")

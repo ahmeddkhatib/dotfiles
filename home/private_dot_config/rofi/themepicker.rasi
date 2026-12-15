@@ -1,0 +1,75 @@
+// ▀█▀ █░█ █▀▀ █▀▄▀█ █▀▀ █▀█ █ █▀▀ █▄▀
+// ░█░ █▀█ ██▄ █░▀░█ ██▄ █▀▀ █ █▄▄ █░█
+//
+// Why: the theme menu (theme-pick, SUPER+Shift+T), HyDE-style: a full-width frosted
+// band of wide cards, the theme's wallpaper on the left with the slanted quad edge
+// (wall-cache --themes), its name on the right. theme-pick sets columns, card height
+// and side padding per monitor with -theme-str (column width = card width).
+// Keys: Left/Right move, Enter picks, Esc closes; typing filters (no visible bar).
+
+configuration {
+    show-icons:                  true;
+    kb-row-left:                 "Left";
+    kb-row-right:                "Right";
+    kb-move-char-back:           "Control+b";
+    kb-move-char-forward:        "Control+f";
+}
+
+@theme "~/.config/rofi/theme.rasi"
+
+window {
+    enabled:                     true;
+    fullscreen:                  false;
+    transparency:                "real";
+    location:                    center;
+    anchor:                      center;
+    width:                       100%;
+    padding:                     0;
+    border:                      0;
+    border-radius:               0;
+    background-color:            @main-bg;
+    cursor:                      "default";
+}
+mainbox {
+    children:                    [ "listview" ];
+    padding:                     60px;
+    background-color:            transparent;
+}
+listview {
+    lines:                       1;
+    flow:                        horizontal;
+    spacing:                     40px;
+    dynamic:                     false;
+    fixed-columns:               true;
+    fixed-height:                true;
+    cycle:                       true;
+    scrollbar:                   false;
+    background-color:            transparent;
+}
+// Card: the faint tile colour shows through the slant's clear and 30% parts.
+element {
+    orientation:                 horizontal;
+    spacing:                     0;
+    padding:                     0;
+    border-radius:               24px;
+    cursor:                      pointer;
+    background-color:            @tile-bg;
+    text-color:                  @main-fg;
+}
+element selected.normal {
+    background-color:            @select-bg;
+    text-color:                  @select-fg;
+}
+element-icon {
+    size:                        260px;
+    cursor:                      inherit;
+    background-color:            transparent;
+}
+element-text {
+    padding:                     0 16px 0 0;
+    horizontal-align:            0.5;
+    vertical-align:              0.5;
+    cursor:                      inherit;
+    background-color:            transparent;
+    text-color:                  inherit;
+}

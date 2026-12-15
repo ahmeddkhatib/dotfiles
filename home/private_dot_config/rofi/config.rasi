@@ -2,7 +2,7 @@
 // █▀▄ █▄█ █▀░ █
 //
 // Why: global rofi settings. Plain `rofi -dmenu` (clipboard, emoji) gets clipboard.rasi;
-// every other caller passes its own layout: menu, powermenu, wallpicker, gamelauncher,
+// every other caller passes its own layout: menu, powermenu, wallpicker, themepicker, gamelauncher,
 // and styles/style_9, _2, _3 (rofi-launch: launcher, window switcher, file browser).
 
 configuration {

@@ -1,12 +1,18 @@
 // █░█░█ ▄▀█ █░░ █░░ █▀█ █ █▀▀ █▄▀
 // ▀▄▀▄▀ █▀█ █▄▄ █▄▄ █▀▀ █ █▄▄ █░█
 //
-// Why: HyDE's wallpaper selector look (selector.rasi): one row of square thumbnails,
-// name underneath. wall-pick and theme-pick (SUPER+Shift+W, T) set the columns and
-// width per monitor with -theme-str; wall-cache makes the thumbnails.
+// Why: the wallpaper menu (wall-pick, SUPER+Shift+W), HyDE-style: a full-width
+// frosted band of 2:3 portrait cards, file name underneath; the chosen card's
+// label is lit. wall-pick sets columns, card height and side padding per monitor
+// with -theme-str (column width = card width); wall-cache crops and rounds the cards.
+// Keys: Left/Right move, Enter picks, Esc closes; typing filters (no visible bar).
 
 configuration {
     show-icons:                  true;
+    kb-row-left:                 "Left";
+    kb-row-right:                "Right";
+    kb-move-char-back:           "Control+b";
+    kb-move-char-forward:        "Control+f";
 }
 
 @theme "~/.config/rofi/theme.rasi"
@@ -15,27 +21,36 @@ window {
     enabled:                     true;
     fullscreen:                  false;
     transparency:                "real";
-    padding:                     20px;
+    location:                    center;
+    anchor:                      center;
+    width:                       100%;
+    padding:                     0;
+    border:                      0;
+    border-radius:               0;
     background-color:            @main-bg;
-    border-color:                @main-br;
+    cursor:                      "default";
 }
 mainbox {
     children:                    [ "listview" ];
+    padding:                     48px 60px;
     background-color:            transparent;
 }
 listview {
     lines:                       1;
-    spacing:                     20px;
+    flow:                        horizontal;
+    spacing:                     40px;
     dynamic:                     false;
     fixed-columns:               true;
+    fixed-height:                true;
+    cycle:                       true;
     scrollbar:                   false;
-    cursor:                      "default";
     background-color:            transparent;
 }
 element {
     orientation:                 vertical;
-    spacing:                     8px;
-    padding:                     8px;
+    spacing:                     0;
+    padding:                     0;
+    border-radius:               20px;
     cursor:                      pointer;
     background-color:            transparent;
     text-color:                  @main-fg;
@@ -45,11 +60,12 @@ element selected.normal {
     text-color:                  @select-fg;
 }
 element-icon {
-    size:                        200px;
+    size:                        320px;
     cursor:                      inherit;
     background-color:            transparent;
 }
 element-text {
+    padding:                     12px 8px;
     horizontal-align:            0.5;
     cursor:                      inherit;
     background-color:            transparent;

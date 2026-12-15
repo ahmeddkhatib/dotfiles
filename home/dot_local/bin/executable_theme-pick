@@ -4,17 +4,18 @@
 #
 # Why: the theme menu (SUPER+Shift+T, hypr/modules/binds.lua). One tile per
 # ~/.config/themes/<id>/ (thumbnail: that theme's wallpaper), current theme
-# preselected; the choice goes to theme-set. Same look as wall-pick
-# (rofi/wallpicker.rasi). Add a theme: a palette.json folder + wallpapers.
+# preselected; the choice goes to theme-set. Layout: rofi/themepicker.rasi,
+# cards sized here per monitor. Add a theme: a palette.json folder + wallpapers.
 set -euo pipefail
 
-theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/wallpicker.rasi"
+theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/themepicker.rasi"
 cur=$(theme-get)
 
-# Logical width of the focused monitor (resolution / scale; rotated: height), as in wall-pick.
-mon_w=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused)
-    | (if .transform % 2 == 1 then .height else .width end) / .scale | floor' || true)
-mon_w=${mon_w:-1920}
+# Logical size of the focused monitor (resolution / scale; rotated: swapped), as in wall-pick.
+read -r mon_w mon_h < <(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused)
+    | .scale as $s | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end)
+    | map(. / $s | floor) | "\(.[0]) \(.[1])"' || true) || true
+mon_w=${mon_w:-1920} mon_h=${mon_h:-1080}
 
 # Rows hold NULs (icon), which bash drops from $(...): go through a file.
 rows=$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}" theme-pick.XXXXXX)
@@ -24,15 +25,20 @@ wall-cache --themes > "$rows"
 
 n=$(wc -l < "$rows")
 sel=$(cut -f1 "$rows" | grep -nxF "$cur" | cut -d: -f1 || true)
-cols=$(( (mon_w - 100) / 236 ))          # 200px icon + padding + spacing
+sp=40
+ch=$(( mon_h * 26 / 100 )); cw=$(( ch * 7 / 4 ))      # card: square thumb + name panel
+cols=$(( (mon_w - 120 + sp) / (cw + sp) ))
 (( cols > n )) && cols=$n
 (( cols < 1 )) && cols=1
+side=$(( (mon_w - cols * cw - (cols - 1) * sp) / 2 ))  # centres the row; column = card width
+# Card radius = the thumbnail's baked one (wall-cache: width / 11).
 
 # Column 1 (id) is hidden; rofi returns the whole row.
 pick=$(rofi -dmenu -i -p theme -theme "$theme" \
     -display-columns 2 -display-column-separator '\t' \
     -selected-row "$(( ${sel:-1} - 1 ))" \
-    -theme-str "window { width: $(( cols * 236 + 40 ))px; } listview { columns: $cols; }" \
+    -theme-str "listview { columns: $cols; spacing: ${sp}px; } mainbox { padding: 60px ${side}px; }
+                element-icon { size: ${ch}px; } element { border-radius: $(( ch / 11 ))px; }" \
     < "$rows") || exit 0
 # The current theme too: re-applying it is how a fresh machine gets its
 # gsettings light/dark, and it repairs a half-applied switch.

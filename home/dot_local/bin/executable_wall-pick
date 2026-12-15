@@ -3,18 +3,19 @@
 # ▀▄▀▄▀ █▀█ █▄▄ █▄▄ ░░ █▀▀ █ █▄▄ █░█
 #
 # Why: the wallpaper menu (SUPER+Shift+W): only the current theme's wallpapers
-# (theme-get --walls); the choice goes to wall-set. Rows and thumbnails come from
-# wall-cache --menu; layout: rofi/wallpicker.rasi.
+# (theme-get --walls); the choice goes to wall-set. Rows and 2:3 thumbnails come
+# from wall-cache --menu; layout: rofi/wallpicker.rasi, cards sized here per monitor.
 set -euo pipefail
 
 dir=$(theme-get --walls)
 theme="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/wallpicker.rasi"
 cur=$(readlink -f "${XDG_CACHE_HOME:-$HOME/.cache}/wall/current" 2>/dev/null || true)
 
-# Logical width of the focused monitor (resolution / scale; rotated: height).
-mon_w=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused)
-    | (if .transform % 2 == 1 then .height else .width end) / .scale | floor' || true)
-mon_w=${mon_w:-1920}
+# Logical size of the focused monitor (resolution / scale; rotated: swapped).
+read -r mon_w mon_h < <(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused)
+    | .scale as $s | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end)
+    | map(. / $s | floor) | "\(.[0]) \(.[1])"' || true) || true
+mon_w=${mon_w:-1920} mon_h=${mon_h:-1080}
 
 # Rows go through a temp file: they hold NUL separators (name\0icon\x1fthumb),
 # and bash drops NULs from $(...) output.
@@ -23,15 +24,19 @@ trap 'rm -f "$rows"' EXIT
 
 # $1 folder, $2 entry to preselect, $3 prompt. Prints the chosen name.
 pick() {
-    local n cols
+    local n cols ch cw sp=40 side
     wall-cache --menu "$1" > "$rows"
     [ -s "$rows" ] || { echo "wall-pick: nothing in $1" >&2; return 1; }
     n=$(wc -l < "$rows")
-    cols=$(( (mon_w - 100) / 236 ))          # 200px icon + padding + spacing
+    ch=$(( mon_h * 36 / 100 )); cw=$(( ch * 2 / 3 ))     # card: 2:3, as wall-cache crops
+    cols=$(( (mon_w - 120 + sp) / (cw + sp) ))
     (( cols > n )) && cols=$n
     (( cols < 1 )) && cols=1
+    side=$(( (mon_w - cols * cw - (cols - 1) * sp) / 2 ))  # centres the row; column = card width
+    # Card radius = the thumbnail's baked one (wall-cache: width / 11).
     rofi -dmenu -i -p "$3" -theme "$theme" -select "$2" \
-        -theme-str "window { width: $(( cols * 236 + 40 ))px; } listview { columns: $cols; }" < "$rows"
+        -theme-str "listview { columns: $cols; spacing: ${sp}px; } mainbox { padding: 48px ${side}px; }
+                    element-icon { size: ${ch}px; } element { border-radius: $(( cw / 11 ))px; }" < "$rows"
 }
 
 [ -d "$dir" ] || { notify-send -a theme "No wallpapers" "Add images to $dir" || true; exit 1; }
