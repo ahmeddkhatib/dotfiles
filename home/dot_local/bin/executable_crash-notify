@@ -37,9 +37,10 @@ if [[ ! -s $state/last ]]; then date +%s%6N > "$state/last"; exit 0; fi
 last=$(<"$state/last")
 
 # The dump file lands a moment before its journal entry: retry briefly.
+# -q: while a dump is in flight, coredumpctl prints a "-- Notice" on stdout, breaking jq.
 rows=""
 for _ in 1 2 3 4 5; do
-    rows=$(coredumpctl list --json=short --no-pager --since=-15min 2>/dev/null |
+    rows=$(coredumpctl list -q --json=short --no-pager --since=-15min 2>/dev/null |
         jq -c --argjson last "$last" --argjson uid "$(id -u)" \
             '.[]? | select(((.time | tonumber?) // 0) > $last and .uid == $uid)') || rows=""
     [[ -n $rows ]] && break

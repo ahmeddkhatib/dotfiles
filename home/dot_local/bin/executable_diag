@@ -25,10 +25,10 @@ section() { printf '\n## %s\n\n```\n' "$1"; cat; printf '```\n'; }
 
 case "${1:-}" in
     crash)
-        pid=${2:-$(coredumpctl list --json=short --no-pager -n1 | jq -r '.[-1].pid')}
+        pid=${2:-$(coredumpctl list -q --json=short --no-pager -n1 | jq -r '.[-1].pid')}
         info=$(coredumpctl info --no-pager "$pid")
         exe=$(sed -n 's/^ *Executable: //p' <<<"$info" | head -n1)
-        usec=$(coredumpctl list --json=short --no-pager "$pid" | jq -r '.[-1].time')
+        usec=$(coredumpctl list -q --json=short --no-pager "$pid" | jq -r '.[-1].time')
         s=$(( ${usec%%.*} / 1000000 ))
         report="$dir/$now-crash-${exe##*/}.md"
         {
