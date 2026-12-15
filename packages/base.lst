@@ -10,6 +10,7 @@ base-devel                  # makepkg toolchain for AUR builds; also pulls in su
 linux                       # the kernel
 linux-firmware              # firmware blobs for GPUs, Wi-Fi and Bluetooth
 btrfs-progs                 # root filesystem is Btrfs (subvolumes, scrub)
+dosfstools                  # fsck.fat: without it systemd skips the vfat ESP's boot fsck, so a dirty flag stays forever
 grub                        # bootloader (installed and signed by hand, RUNBOOK Secure Boot)
 grub-btrfs                  # boot menu entries for Timeshift snapshots
 inotify-tools               # grub-btrfsd watches the snapshot folder with it
