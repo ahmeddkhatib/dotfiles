@@ -37,7 +37,8 @@ states one at a time through `/sys/bus/pci/devices/10000:e1:00.0/link/`:
 The battery read 11.4 W with the states off and 6.1 W with them on, on the
 same boot. On that boot a btrfs scrub (59.8 GiB) found no errors, and an
 s2idle suspend and resume kept the states. The kernel logged no nvme, PCIe
-or AER warnings.
+or AER warnings. With the parameter installed, a normal boot idled at 6.7 to
+7.0 W under POWER.md's standard conditions, against 12.8 to 13.2 W before.
 
 ## Decision
 The Z16 adds `pcie_aspm=force` to the kernel line through its own GRUB
@@ -45,7 +46,8 @@ drop-in. Nothing else changes: the ASPM policy stays `default`, so links
 keep the BIOS settings unless a driver asks, as vmd does.
 
 ## Consequences
-- About 5 W less at idle on battery, and the package reaches PC10.
+- About 6 W less at idle on battery (12.8 to 13.2 → 6.7 to 7.0 W), and the
+  package reaches PC10.
 - The kernel now overrides the firmware's "ASPM unsupported". The kernel
   documentation warns that forcing ASPM "may cause system lockups". The
   sign would be NVMe timeouts or AER errors in `journalctl -k`.

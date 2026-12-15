@@ -176,7 +176,7 @@ the panel runs at 60 Hz; the border animation runs once instead of looping (on
 every machine). In every power state TLP also lets the idle Thunderbolt 4 USB
 controller suspend, which its defaults skip (about 5.7 W on battery). The Z16's
 kernel line carries `pcie_aspm=force`, so the NVMe link reaches L1.2 and the CPU
-package PC10 (about 5 W, [ADR 0031](adr/0031-pcie-aspm-force-on-z16.md)). On AC the
+package PC10 (about 6 W, [ADR 0031](adr/0031-pcie-aspm-force-on-z16.md)). On AC the
 dGPU stays and TLP switches to performance. Numbers,
 files and what failed: [POWER.md](POWER.md). The machine itself:
 [hosts/z16.md](hosts/z16.md).

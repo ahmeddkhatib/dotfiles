@@ -15,8 +15,8 @@ deepest power states, so the CPU package can reach PC10. Everything here is the 
 a row says otherwise; other machines get none of it.
 
 Measured during the power sessions (November 2026: 36.8 W → 17.5 W), on
-2026-12-09 (17.5 W → 12.8 to 13.2 W) and on 2026-12-15 (→ 7.0 W): idle, Firefox open on one page,
-backlight at 40 %. Details: [Measurements](#measurements).
+2026-12-09 (17.5 W → 12.8 to 13.2 W) and on 2026-12-15 (→ 6.7 to 7.0 W): idle, Firefox open on one page,
+backlight at 40 %, Claude Code closed. Details: [Measurements](#measurements).
 
 ## Where each watt went
 
@@ -28,17 +28,17 @@ backlight at 40 %. Details: [Measurements](#measurements).
 | eDP-1 at 60.04 Hz, always (the G5 is the gaming screen) | ~1.6 W | [`home/.chezmoitemplates/hypr/monitors-z16.lua`](../home/.chezmoitemplates/hypr/monitors-z16.lua) |
 | TLP on battery: EPP `balance_power`, CPU capped at 60 %, no dynamic boost | not measured alone | [`system/hosts/z16/etc/tlp.d/10-z16.conf`](../system/hosts/z16/etc/tlp.d/10-z16.conf) |
 | Thunderbolt 4 USB controller (19:00.0) allowed to suspend (December 2026) | ~5.7 W (4.9 to 6.6) | [`system/hosts/z16/etc/tlp.d/10-z16.conf`](../system/hosts/z16/etc/tlp.d/10-z16.conf) |
-| NVMe link in L1.1/L1.2 through `pcie_aspm=force` (December 2026) | ~5 W (11.4 → 6.1 W, same boot) | [`system/hosts/z16/etc/default/grub.d/50-z16.cfg`](../system/hosts/z16/etc/default/grub.d/50-z16.cfg) |
+| NVMe link in L1.1/L1.2 through `pcie_aspm=force` (December 2026) | ~6 W (12.8–13.2 → 6.7–7.0 W; 11.4 → 6.1 W on one boot) | [`system/hosts/z16/etc/default/grub.d/50-z16.cfg`](../system/hosts/z16/etc/default/grub.d/50-z16.cfg) |
 
 The four November rows add up to 19.3 W, that session's total saving. They
 were measured one at a time, so treat each as approximate. The Thunderbolt row
 was measured on one boot by forcing the controller awake and back (see
 [Measurements](#measurements)). It saves far more than a USB controller should
-draw, but none of it inside the CPU package: `turbostat` read the same package
-power and package C-states with the controller awake or suspended (with the
-charger plugged in, see [Measurements](#measurements)). Where the
-rest goes (presumably the Thunderbolt hardware the controller powers down with
-it) is not measured.
+draw. Where it goes (presumably the Thunderbolt hardware the controller
+powers down with it) is not measured. `turbostat` read the same package power
+with the controller awake or suspended, but that ran on charger while the
+package could not go below PC2, so it shows nothing about the package (see
+[Measurements](#measurements)).
 
 The brightness cap fires on the unplug event only: a boot that starts on
 battery keeps whatever brightness the firmware restored. Then set it yourself
@@ -150,7 +150,9 @@ for i in $(seq 15); do echo "$(cat /sys/class/power_supply/BAT1/current_now) $(c
 
 Conditions: unplugged for a few minutes, backlight at 40 %
 (`brightnessctl set 40%`), Firefox open on one page, nothing else running, no
-input during the 30 s.
+input during the 30 s. Claude Code closed (`/exit`): an idle session left open
+adds 1.3 to 1.6 W (2026-12-15 rows). Rows before 2026-12-15 don't record
+whether a session was open.
 
 | date | state | idle on battery |
 |---|---|---|
@@ -162,7 +164,8 @@ input during the 30 s.
 | 2026-12-09 | same boot, controller toggled: `auto`, then forced `on` (`echo on \| sudo tee /sys/bus/pci/devices/0000:19:00.0/power/control`), then `auto` again | 14.5 W, 19.4 W, 12.8 W |
 | 2026-12-15 | battery boot, Firefox closed, then one static page (30 × 1 s samples) | 13.0 W, 11.5 W |
 | 2026-12-15 | test boot with `pcie_aspm=force`: NVMe L1 substates off, then on (30 × 1 s samples) | 11.4 W, 6.1 W |
-| 2026-12-15 | after a reboot with `pcie_aspm=force` in the z16 drop-in; standard conditions (one run of the loop) | 7.0 W |
+| 2026-12-15 | after a reboot with `pcie_aspm=force` in the z16 drop-in; standard conditions (two runs of the loop) | 6.7 to 7.0 W |
+| 2026-12-15 | same boot, same conditions, but an idle Claude Code session open | 8.3 W |
 
 The first two December readings come from a one-off probe (battery watts plus
 interrupt rates), not the loop above. The toggle on one boot is what sets the
