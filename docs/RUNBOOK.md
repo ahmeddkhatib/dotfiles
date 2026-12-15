@@ -472,6 +472,18 @@ battery. Or, at the GRUB menu, `e`, add `systemd.mask=gpu-off.service` to the
 Then: `journalctl -b -1 -u gpu-off.service` shows what it did. To keep it off
 until fixed: `sudo systemctl disable gpu-off.service`. Background: [POWER.md](POWER.md#gpu-off-how-the-dgpu-is-removed-without-hanging-the-boot).
 
+### Freezes or NVMe errors (Z16, pcie_aspm=force)
+
+The Z16 boots with `pcie_aspm=force` ([ADR 0031](adr/0031-pcie-aspm-force-on-z16.md)).
+If the machine freezes, or `journalctl -k -b -1 | grep -iE 'nvme|aer'` shows
+timeouts or errors from the last boot, rule it out first.
+**Escape:** at the GRUB menu, `e`, delete `pcie_aspm=force` from the `linux`
+line, Ctrl+X. That boot keeps the firmware's ASPM settings.
+To keep it off: delete the `pcie_aspm=force` line from
+`/etc/default/grub.d/50-z16.cfg` (and from the repo copy in
+`system/hosts/z16/`), then `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
+Check: `grep -c pcie_aspm=force /proc/cmdline` prints `0` after a reboot.
+
 ### Restore a Timeshift snapshot from GRUB
 
 **Escape:** at the GRUB menu open **Arch Linux snapshots**, pick a snapshot from
