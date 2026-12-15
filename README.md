@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/87950de6-a882-4fa2-a57a-489de6c884ac
-
 <!--
 ▄▀█ █▄░█ █░█ █▄▄ █ █▀
 █▀█ █░▀█ █▄█ █▄█ █ ▄█
