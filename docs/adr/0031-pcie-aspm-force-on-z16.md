@@ -56,8 +56,11 @@ keep the BIOS settings unless a driver asks, as vmd does.
 - The kernel owns ASPM on every link, so `link/*_aspm` appears in sysfs and
   writes there take effect. Writing 0 to `l1_aspm` also clears the
   substates, and writing 1 brings back L1 only (`aspm_attr_store_common()`).
-- AC boots keep the dGPU on its link; that needs its own check (nvidia
-  binds, the G5 works) before this counts as done.
+- AC boots keep the dGPU on its link. The BIOS keeps ASPM off there, and
+  `force` leaves it so (`LnkCtl: ASPM Disabled`). Checked 2026-12-15: nvidia
+  binds (`nvidia-smi -L`), the G5 works, and the PCIe error counters
+  (`aer_dev_*`) read 0. G5 artifacts on one boot turned out unrelated: they
+  persisted on a boot without `force` and cleared when the cable was replugged.
 - Not tried: turning VMD (Intel RST) off in the firmware. The NVMe would then
   sit on a plain root port. The kernel would still have no ASPM control, so
   the link would keep whatever the BIOS sets there, which is unknown.
