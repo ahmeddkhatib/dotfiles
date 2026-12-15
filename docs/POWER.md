@@ -2,19 +2,20 @@
 █▀█ █▀█ █░█░█ █▀▀ █▀█
 █▀▀ █▄█ ▀▄▀▄▀ ██▄ █▀▄
 
-Why: how the Z16 went from 36.8 W to about 13 W at idle on battery: each saving,
+Why: how the Z16 went from 36.8 W to about 7 W at idle on battery: each saving,
 the file that makes it, how it was measured, and what was tried and failed.
 -->
 # Power: MSI Creator Z16
 
-**Idle on battery: 36.8 W → about 13 W, about 2.8× the runtime.** Three
+**Idle on battery: 36.8 W → about 7 W, about 5× the runtime.** Four
 changes do most of it: the NVIDIA dGPU leaves the PCI bus on battery boots,
-the border animation stops redrawing forever, and the Thunderbolt USB
-controller is allowed to suspend. Everything here is the `z16` overlay unless
+the border animation stops redrawing forever, the Thunderbolt USB
+controller is allowed to suspend, and the NVMe link is allowed into its
+deepest power states, so the CPU package can reach PC10. Everything here is the `z16` overlay unless
 a row says otherwise; other machines get none of it.
 
-Measured during the power sessions (November 2026: 36.8 W → 17.5 W) and on
-2026-12-09 (17.5 W → 12.8 to 13.2 W): idle, Firefox open on one page,
+Measured during the power sessions (November 2026: 36.8 W → 17.5 W), on
+2026-12-09 (17.5 W → 12.8 to 13.2 W) and on 2026-12-15 (→ 7.0 W): idle, Firefox open on one page,
 backlight at 40 %. Details: [Measurements](#measurements).
 
 ## Where each watt went
@@ -27,13 +28,15 @@ backlight at 40 %. Details: [Measurements](#measurements).
 | eDP-1 at 60.04 Hz, always (the G5 is the gaming screen) | ~1.6 W | [`home/.chezmoitemplates/hypr/monitors-z16.lua`](../home/.chezmoitemplates/hypr/monitors-z16.lua) |
 | TLP on battery: EPP `balance_power`, CPU capped at 60 %, no dynamic boost | not measured alone | [`system/hosts/z16/etc/tlp.d/10-z16.conf`](../system/hosts/z16/etc/tlp.d/10-z16.conf) |
 | Thunderbolt 4 USB controller (19:00.0) allowed to suspend (December 2026) | ~5.7 W (4.9 to 6.6) | [`system/hosts/z16/etc/tlp.d/10-z16.conf`](../system/hosts/z16/etc/tlp.d/10-z16.conf) |
+| NVMe link in L1.1/L1.2 through `pcie_aspm=force` (December 2026) | ~5 W (11.4 → 6.1 W, same boot) | [`system/hosts/z16/etc/default/grub.d/50-z16.cfg`](../system/hosts/z16/etc/default/grub.d/50-z16.cfg) |
 
 The four November rows add up to 19.3 W, that session's total saving. They
 were measured one at a time, so treat each as approximate. The Thunderbolt row
 was measured on one boot by forcing the controller awake and back (see
 [Measurements](#measurements)). It saves far more than a USB controller should
 draw, but none of it inside the CPU package: `turbostat` read the same package
-power and package C-states with the controller awake or suspended. Where the
+power and package C-states with the controller awake or suspended (with the
+charger plugged in, see [Measurements](#measurements)). Where the
 rest goes (presumably the Thunderbolt hardware the controller powers down with
 it) is not measured.
 
@@ -94,6 +97,27 @@ Check: `sudo tlp-stat -c` lists these values; `tlpctl get` shows the profile;
 with nothing plugged into the USB-C ports.
 Undo: `sudo rm /etc/tlp.d/10-z16.conf && sudo tlp start`.
 
+## pcie_aspm=force: the NVMe link's L1 substates
+
+Without them the package never goes below PC3 (`PkgWatt` about 3 W); with
+them it reaches PC10 (under 1 W). The NVMe sits behind Intel VMD, whose
+kernel driver enables every ASPM state on its links. The firmware's FADT
+declares ASPM unsupported, so the kernel refuses that request unless
+`pcie_aspm=force` is on the kernel line. Why, and the risk:
+[ADR 0031](adr/0031-pcie-aspm-force-on-z16.md).
+
+- Only the NVMe link changes. The policy stays `default`, so other links keep
+  the BIOS settings. The Thunderbolt chip's link (00:1d.0) and the link to
+  the removed dGPU (00:01.0, still trained at 16 GT/s x8) stay without L1,
+  and neither blocks PC10.
+- November's test said NVMe L1/L1.2 saved about 0 W. That was wrong; why
+  it read so is not known.
+
+Check (after a reboot): `cat /sys/bus/pci/devices/10000:e1:00.0/link/l1_2_aspm`
+prints `1`, and `journalctl -k -b -g "can't override BIOS ASPM"` prints nothing.
+Undo: delete the line from `/etc/default/grub.d/50-z16.cfg`, then
+`sudo grub-mkconfig -o /boot/grub/grub.cfg`. For one boot: [RUNBOOK, Recovery](RUNBOOK.md#recovery).
+
 ## Low battery
 
 [`battery-notify`](../home/dot_local/bin/executable_battery-notify) runs each
@@ -110,13 +134,8 @@ Check: `systemctl --user list-timers battery-notify.timer`.
   ASPM off on its link. Hence gpu-off.
 - **msi-ec**: firmware `15G3EMS1.105` is unsupported, so there are no charge
   thresholds and no `platform_profile`. Battery health was 61 %.
-- **ASPM**: the FADT declares it unsupported and the BIOS keeps control.
-  `pcie_aspm=force` works, but NVMe L1/L1.2 saved about 0 W, so it was dropped.
-- **Package C-states** go no deeper than PC2, even without the dGPU (turbostat,
-  2026-12-09: PC2 6 to 37 %, PC3 and deeper 0 %; the November notes said PC3).
-  The Thunderbolt controller is not the blocker: suspending it changed nothing
-  there. Some core is awake about half the time (`Any%C0` 34 to 62 %); the cause
-  is not found (CNVi, ISH or firmware are the remaining suspects).
+- **ASPM**: the FADT declares it unsupported and the BIOS keeps control, unless
+  `pcie_aspm=force` (on since December 2026, [above](#pcie_aspmforce-the-nvme-links-l1-substates)).
 - `nvidia-smi`'s 2.86 W idle figure understates the dGPU's real cost (7.5 to
   8.3 W measured at the battery).
 
@@ -141,14 +160,23 @@ input during the 30 s.
 | 2026-12-09 | controller set to `auto` (not the standard conditions: one Firefox tab at 25 % CPU with audio open) | 17.7 W |
 | 2026-12-09 | after a reboot with `19:00.0` in the TLP drop-in; standard conditions, 3 to 6 min uptime, battery 60 % (two runs of the loop) | 12.8 to 13.2 W |
 | 2026-12-09 | same boot, controller toggled: `auto`, then forced `on` (`echo on \| sudo tee /sys/bus/pci/devices/0000:19:00.0/power/control`), then `auto` again | 14.5 W, 19.4 W, 12.8 W |
+| 2026-12-15 | battery boot, Firefox closed, then one static page (30 × 1 s samples) | 13.0 W, 11.5 W |
+| 2026-12-15 | test boot with `pcie_aspm=force`: NVMe L1 substates off, then on (30 × 1 s samples) | 11.4 W, 6.1 W |
+| 2026-12-15 | after a reboot with `pcie_aspm=force` in the z16 drop-in; standard conditions (one run of the loop) | 7.0 W |
 
 The first two December readings come from a one-off probe (battery watts plus
 interrupt rates), not the loop above. The toggle on one boot is what sets the
-controller's saving at 4.9 to 6.6 W.
+controller's saving at 4.9 to 6.6 W. The 2026-12-15 rows marked "30 × 1 s"
+sample current × voltage once a second for 30 s. Two such readings on one boot
+can differ by 1.5 W with nothing else changed (13.0 and 11.5 W above), so only
+larger differences count. Every battery read is an embedded-controller transaction: sampling once a
+second raises the ACPI interrupt (IRQ 9 in `/proc/interrupts`) from about 4 to
+40 a second, inside every reading.
 
 Package C-states and package power with the controller suspended and awake,
-same boot, 30 s settle after each switch, 3 samples of 5 s each (power source
-not recorded):
+same boot, 30 s settle after each switch, 3 samples of 5 s each. The charger
+was plugged in: the journal shows the unplug rule firing at 13:31 and again at
+17:06:35, a minute after the last run. So these are not battery-idle numbers:
 
 ```sh
 sudo turbostat --quiet --Summary --interval 5 --num_iterations 3
@@ -159,6 +187,20 @@ sudo turbostat --quiet --Summary --interval 5 --num_iterations 3
 | `auto` | 6.0 to 24.8 % | 0 % | 10.0 to 10.5 W |
 | forced `on` | 13.4 to 36.7 % | 0 % | 10.0 to 10.2 W |
 | `auto` again | 12.1 to 20.1 % | 0 % | 10.4 to 13.8 W (a busy last sample) |
+
+Package C-states on battery, 2026-12-15, same command (`--show` narrows the columns):
+
+| state | `Any%C0` | deepest package state | `PkgWatt` |
+|---|---|---|---|
+| before, Firefox closed | 4.9 to 7.1 % | PC3 77 to 86 %, PC6 and deeper 0 % | 3.1 to 3.3 W |
+| before, Firefox on one static page | 4.3 to 6.7 % | PC3 79 to 87 % | 3.1 to 3.3 W |
+| test boot, NVMe link: all off / L1 / + L1.1 / + L1.2 | 2 to 4 % | PC3 / PC3 / PC8 84 to 90 % / PC10 56 to 85 % | 2.7 / 1.2 / 0.3 / 0.3 W |
+| after the reboot with `pcie_aspm=force`, Firefox closed | 3.7 to 5.8 % | PC10 47 to 55 % | 0.68 to 0.94 W |
+| same, Firefox on one static page | 6.8 to 10.7 % | PC10 41 to 48 % | 1.05 to 1.19 W |
+
+The test boot set each state by hand in `/sys/bus/pci/devices/10000:e1:00.0/link/`
+(`l1_aspm`, `l1_1_aspm`, `l1_2_aspm`). Writing 0 to `l1_aspm` also clears the
+substates, and writing 1 brings back L1 only.
 
 `turbostat` is its own package (`pacman -S turbostat`). Its C10 column is
 `Pk%pc10`, not `Pkg%pc10`: `--show` refuses a misspelt name.
