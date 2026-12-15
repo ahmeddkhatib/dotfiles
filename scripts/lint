@@ -47,6 +47,12 @@ sys.exit(rc)
 EOF
 }
 
+# A merge or rebase left unresolved: git add stages the markers like any text.
+section "conflict markers"
+while IFS= read -r m; do bad "conflict marker: $m"; done \
+    < <(git grep -I -n -E '^(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|)( |$)' -- .)
+echo "   ${#files[@]} files"
+
 section "shell: shellcheck -S warning"
 sh=()
 for f in "${files[@]}"; do
