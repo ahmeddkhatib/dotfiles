@@ -28,7 +28,8 @@ there. The machine-wide habits are a separate file, `~/.config/agents/AGENTS.md`
 - Both instruction files load only inside this repo; a session started
   elsewhere sees only the machine-wide file.
 - Agents other than Claude Code don't find the rules by themselves (most look
-  for a root `AGENTS.md`). If one is adopted, add a root `AGENTS.md` link then.
+  for a root `AGENTS.md`). If one is adopted, add a root `AGENTS.md` link then
+  (steps, with the lint change it needs: RUNBOOK, AI agent CLI, Another engine).
 
 ## Evidence
 - `.claude/CLAUDE.md`, `docs/CONTRIBUTING.md`, `.gitignore`, `home/dot_local/bin/executable_ai-term`

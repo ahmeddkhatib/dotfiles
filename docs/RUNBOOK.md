@@ -356,9 +356,154 @@ when you want it.
 
 Safety: never start it with permissions skipped. System changes: plan mode
 first, a Timeshift snapshot, then review `chezmoi diff` or `sudo etckeeper vcs diff`.
-Engine switch: `~/.config/ai/agent` plus a branch in `~/.local/bin/ai`.
 Undo: `rm ~/.local/bin/claude; rm -rf ~/.local/share/claude ~/.config/claude`
 (the last deletes login and history; the tracked links come back on apply).
+
+Engine switch: `~/.config/ai/agent` plus a branch in `~/.local/bin/ai`; the
+whole procedure is below.
+
+### Another engine, step by step (worked example: Codex)
+
+Why: `ai` is the only file that knows the engine, so the keybind, `ask`, `diag`
+and `tutor` stay as they are. Adding an engine touches five things: the package,
+its config folder under XDG, links to the shared instructions and skills in
+`~/.config/agents/`, the repo rules, and one branch in `ai`. Codex (OpenAI's
+CLI, `openai-codex` in extra) is the example.
+
+**Status: not run on this machine.** The Codex facts below come from its docs
+and source as read on 2026-12-16 (extra had 0.177.4). Check every flag with
+`codex --help` and `codex <command> --help` before you rely on it; they change
+between releases.
+
+1. **Install it.** It is in the official repos, so it goes through pacman and a
+   list (Claude Code is the exception: native installer, above). Add
+   `openai-codex                # second engine behind ai (RUNBOOK, AI agent CLI)`
+   to `packages/dev.lst`, then:
+   ```sh
+   sudo timeshift --create --comments "install openai-codex"
+   sudo pacman -S openai-codex
+   ```
+   Check: `codex --version` prints a version. `codex doctor` checks install,
+   config and login. Undo: `sudo pacman -Rns openai-codex` and drop the line.
+
+2. **Keep its state out of `$HOME`'s root.** Codex writes to `~/.codex` unless
+   `CODEX_HOME` is set. It also refuses to start when `CODEX_HOME` points at a
+   folder that doesn't exist. Add this under the Claude lines in
+   `home/private_dot_config/uwsm/env.tmpl`:
+   ```sh
+   # Codex: config, login and sessions in ~/.config/codex, not ~/.codex. Set before the first run.
+   export CODEX_HOME="$XDG_CONFIG_HOME/codex"
+   ```
+   The folder is created by step 3's link. `chezmoi apply`, then **log out and
+   back in** (uwsm reads `env` at login). Check: `echo "$CODEX_HOME"` prints
+   `/home/<you>/.config/codex`. Undo: delete the two lines, apply, re-login.
+
+3. **Same machine-wide instructions.** Codex reads `$CODEX_HOME/AGENTS.md` in
+   every session. Point it at the shared file, as Claude's `CLAUDE.md` does:
+   ```sh
+   printf '../agents/AGENTS.md' > home/private_dot_config/codex/symlink_AGENTS.md
+   ```
+   In `home/.chezmoiignore`, next to the `.config/claude` lines, add
+   `.config/codex/*` and `!.config/codex/AGENTS.md`, so login and history are
+   never picked up by `chezmoi add`. The Codex folder holds a login token, so
+   add `~/.config/codex` to the never-read list in
+   `home/private_dot_config/agents/AGENTS.md` (Safety) and in
+   [CONTRIBUTING](CONTRIBUTING.md) (Never).
+   Check: `chezmoi diff` shows the new link and the edited lines only; after
+   apply, `readlink ~/.config/codex/AGENTS.md` prints `../agents/AGENTS.md`.
+   Undo: `git rm` the link, revert the lines, `rm ~/.config/codex/AGENTS.md`.
+
+4. **Skills.** `diag` asks the agent to follow the *diagnose* skill, and `tutor`
+   relies on *socratic-tutor*, so an engine without them gives worse answers.
+   Codex reads the same `SKILL.md` format (`name` and `description` front
+   matter) and follows symlinked skill folders. It reads personal skills from
+   `~/.agents/skills`, though, and that is a new folder in `$HOME`'s root. Pick
+   one:
+   - Preferred: Codex's config reference also lists `skills.config` entries
+     with a `path` to a `SKILL.md`. Point them at
+     `~/.config/agents/skills/<name>/SKILL.md` in `$CODEX_HOME/config.toml`.
+     The exact table shape is not verified here: copy it from the reference
+     for your version.
+   - Otherwise accept `~/.agents` as a known exception: add
+     `home/dot_agents/symlink_skills` containing `.config/agents/skills`, and
+     list `~/.agents` with the other exceptions (README, Honest notes; the
+     XDG line in `agents/AGENTS.md`).
+
+   Check: a Codex session asked "which skills do you have?" names diagnose,
+   rice and socratic-tutor. Undo: remove the entries
+   or the link.
+
+5. **The repo rules.** Codex reads `AGENTS.md` files from the git root down to
+   the folder it starts in, and nothing under `.claude/`. That means it never
+   sees [CONTRIBUTING](CONTRIBUTING.md). [ADR 0030](adr/0030-repo-rules-in-docs.md)
+   already plans for this: add a root link when another engine is adopted.
+   ```sh
+   ln -s docs/CONTRIBUTING.md AGENTS.md
+   ```
+   `scripts/lint` follows the link and checks CONTRIBUTING's relative links
+   from the root, where `../README.md` doesn't exist. Make its link loop skip
+   symlinks (`[[ -L $f ]] && continue`), because the target is checked under
+   its own path. Add the file to the README map and the table in
+   CONTRIBUTING, and amend ADR 0030. The tutor folder needs the same kind of
+   link:
+   `printf 'CLAUDE.md' > home/dot_local/share/tutor/symlink_AGENTS.md`.
+   Its `.claude/settings.json` has no Codex equivalent.
+   Check: `scripts/lint` ends with `lint: ok`; a Codex session at the repo
+   root, asked for the first heading of its project instructions, answers
+   "Working in this repo". Undo: `git rm AGENTS.md` and revert the lint line.
+
+6. **The adapter.** Add a branch to `home/dot_local/bin/executable_ai`, before
+   the `*)` case:
+   ```bash
+       codex)
+           # State in ~/.config/codex, not ~/.codex (uwsm/env also sets it, for a
+           # bare `codex`); Codex refuses a CODEX_HOME that doesn't exist.
+           export CODEX_HOME="${CODEX_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/codex}"
+           mkdir -p "$CODEX_HOME"
+           command -v codex >/dev/null ||
+               { echo "ai: 'codex' is not installed (RUNBOOK.md: AI agent CLI)" >&2; exit 127; }
+           case "$mode" in
+               chat)     exec codex "$@" ;;
+               plan)     exec codex --sandbox read-only --ask-for-approval on-request "$@" ;;
+               print)    exec codex exec "$@" ;;
+               continue) exec codex resume --last "$@" ;;
+           esac ;;
+   ```
+   How the four modes map, and where they differ from Claude's:
+
+   | `ai` | Claude Code | Codex | difference |
+   |---|---|---|---|
+   | (none) | `claude` | `codex` | none: an optional first prompt in both |
+   | `-r` | `--permission-mode plan` | `--sandbox read-only --ask-for-approval on-request` | Codex has no plan mode. The sandbox blocks writes, and any step outside it asks first: say no to keep the diagnosis read-only |
+   | `-p` | `-p` | `exec` | the answer goes to stdout and progress to stderr; piped stdin plus a prompt is appended as a `<stdin>` block, so `ask` works unchanged |
+   | `-c` | `--continue` | `resume --last` | both pick the latest session in the current folder (`resume --all` lifts that) |
+
+   Never add `--dangerously-bypass-approvals-and-sandbox` (alias `--yolo`):
+   it is Codex's version of skipping permissions.
+   Check: `scripts/lint` (shellcheck) ends with `lint: ok`. Undo: delete the
+   branch.
+
+7. **Switch and log in.** Change the last line of
+   `home/private_dot_config/ai/agent` from `claude` to `codex`, then
+   `chezmoi diff` and `chezmoi apply`. Run these one at a time (a login prompt
+   swallows the rest):
+   ```sh
+   codex login            # browser sign-in; on a tty or over SSH: codex login --device-auth
+   codex login status     # exit status 0 = logged in
+   ai -p "reply with the word ok"
+   ls -A ~ | grep -iE 'codex|agents'   # nothing, unless you chose ~/.agents in step 4
+   ```
+   Then `SUPER+Shift+Return` opens Codex in the dotfiles folder, and
+   `diag errors` opens it read-only on a fresh report. To keep the login in
+   the system keyring instead of a file, set `cli_auth_credentials_store` in
+   `config.toml` (`file`, `keyring`, `auto` or `ephemeral`).
+   Undo (back to Claude, one word): write `claude` back into `ai/agent` and
+   apply. To remove Codex completely: `codex logout`, `rm -rf ~/.config/codex`
+   (this deletes login and history), then step 1's undo.
+
+8. **Record it.** Write an ADR for the switch (why this engine), update
+   README's "Claude Code (behind an engine-neutral `ai` wrapper)" line, and
+   remove the *not run* status above once every check has passed.
 
 ## Secure Boot
 
