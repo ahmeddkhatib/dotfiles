@@ -174,7 +174,9 @@ On a battery boot of the Z16, `gpu-off.service` takes the RTX 4070 off the PCI
 bus before its driver binds; TLP caps the CPU at 60 % with no dynamic boost;
 the panel runs at 60 Hz; the border animation runs once instead of looping (on
 every machine). In every power state TLP also lets the idle Thunderbolt 4 USB
-controller suspend, which its defaults skip (about 5.7 W on battery). On AC the
+controller suspend, which its defaults skip (about 5.7 W on battery). The Z16's
+kernel line carries `pcie_aspm=force`, so the NVMe link reaches L1.2 and the CPU
+package PC10 (about 5 W, [ADR 0031](adr/0031-pcie-aspm-force-on-z16.md)). On AC the
 dGPU stays and TLP switches to performance. Numbers,
 files and what failed: [POWER.md](POWER.md). The machine itself:
 [hosts/z16.md](hosts/z16.md).
