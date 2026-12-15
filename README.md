@@ -3,7 +3,8 @@
 █▀█ █░▀█ █▄█ █▄█ █ ▄█
 
 Why: the repo's front page: what Anubis is, how it looks, and where to start
-(install/ARCH_INSTALL.md). The gallery images are in .github/assets.
+(install/ARCH_INSTALL.md). Gallery images are in .github/assets; the hero video
+is uploaded to GitHub instead (.github/assets/README.md).
 -->
 <div align="center">
 
@@ -24,7 +25,8 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
   <img src="https://img.shields.io/badge/AI-engine--agnostic-f5c2e7?style=flat-square&labelColor=313244" alt="AI: engine-agnostic">
 </p>
 
-<img src=".github/assets/desktop.png" alt="The Anubis desktop" width="100%">
+<!-- Hero video: drag .github/assets/system-readme.mp4 into GitHub's README editor
+     and keep the https://github.com/user-attachments/assets/... line it puts here. -->
 
 </div>
 
@@ -39,15 +41,16 @@ Why: the repo's front page: what Anubis is, how it looks, and where to start
 
 <table>
   <tr>
+    <td width="50%"><img src=".github/assets/desktop.png" alt="The Anubis desktop"><p align="center"><b>The desktop.</b> Waybar on top, the launcher floating over the wallpaper.</p></td>
     <td width="50%"><img src=".github/assets/lockscreen.png" alt="Lock screen"><p align="center"><b>Lock = login.</b> tty1 autologin hands off to hyprlock. Clock set in <i>KhatibScript</i>, my own font.</p></td>
+  </tr>
+  <tr>
     <td width="50%"><img src=".github/assets/theming.gif" alt="Wallpaper recolours the desktop"><p align="center"><b>Wallpaper in, palette out.</b> One pick recolours the bar, menus, terminal, borders, lock screen and GTK.</p></td>
+    <td width="50%"><img src=".github/assets/menus.gif" alt="Rofi menus"><p align="center"><b>One menu system.</b> Launcher, wallpapers, emoji, clipboard, keybind cheat sheet, power tiles.</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src=".github/assets/menus.png" alt="Rofi menus"><p align="center"><b>One menu system.</b> Launcher, wallpapers, emoji, clipboard, keybind cheat sheet, power tiles.</p></td>
+    <td width="50%"><img src=".github/assets/apps.png" alt="Vesktop and Spotify themed"><p align="center"><b>Apps follow too.</b> Vesktop and Spotify (Spicetify) take their colours from the same matugen palette.</p></td>
     <td width="50%"><img src=".github/assets/crash-diagnose.gif" alt="Crash diagnosis"><p align="center"><b>Crash → click → diagnosis.</b> An AI agent reads a facts report in read-only mode.</p></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src=".github/assets/terminal.png" alt="Terminal"><p align="center"><b>Terminal.</b> kitty, modular zsh, starship and fastfetch.</p></td>
   </tr>
 </table>
 
