@@ -568,6 +568,11 @@ Edit in `~/.local/share/chezmoi/home/`, never the deployed file. Then
 refuses to commit while home and repo disagree; `dots "message"` commits and pushes.
 Before a commit: `~/.local/share/chezmoi/scripts/lint` ends with `lint: ok`.
 
+Health check: `TMPDIR="${XDG_CACHE_HOME:-$HOME/.cache}" chezmoi doctor`. Plain
+`chezmoi doctor` reports a `hardlink` **error** only because `/tmp` is tmpfs and the
+source is on Btrfs (a hardlink can't cross filesystems). With TMPDIR on the same
+filesystem it passes. Check: no `error` line. A `version` warning stays (cause not traced).
+
 ### /etc
 
 `system/apply` (dry run) shows any drift between `/etc` and `system/`;
