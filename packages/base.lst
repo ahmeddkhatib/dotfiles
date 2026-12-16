@@ -16,7 +16,7 @@ grub-btrfs                  # boot menu entries for Timeshift snapshots
 inotify-tools               # grub-btrfsd watches the snapshot folder with it
 efibootmgr                  # grub-install writes the UEFI boot entry with it
 networkmanager              # network after the first boot (nmtui, nmcli)
-zram-generator              # compressed swap in RAM (system/common zram-generator.conf)
+zram-generator              # compressed swap in RAM (system/common zram-generator.conf.d/zram.conf)
 reflector                   # fresh mirrorlist (system/common reflector.conf)
 pacman-contrib              # paccache, pacdiff, checkupdates (spring-clean, sysupdate)
 cronie                      # cron for Timeshift's scheduled snapshots (cron.d/timeshift-hourly)
