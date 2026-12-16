@@ -21,7 +21,7 @@ risky: `sudo timeshift --create --comments "<what>"`.
 
 ## Fresh machine, in order
 
-After [install/ARCH_INSTALL.md](../install/ARCH_INSTALL.md) ends with Hyprland running:
+After [install/ARCH_INSTALL.md](../install/ARCH_INSTALL.md) ends with Hyprland running (to rehearse the whole path first: [Appendix: VM rehearsal](#appendix-vm-rehearsal-qemu--ovmf-hardwaregeneric)):
 
 1. **Nothing failed.** `systemctl --failed; systemctl --user --failed` lists 0
    units, and `hyprctl configerrors` prints nothing.
@@ -685,3 +685,164 @@ From a tty with no session, the same works; `hyprctl` checks wait for the next l
   `sudo etckeeper commit "revert <path>"`.
 - Can't boot: boot a snapshot (above), or the Arch ISO and chroot
   (install/ARCH_INSTALL.md, If boot breaks).
+
+## Appendix: VM rehearsal (QEMU + OVMF, hardware=generic)
+
+Why: proves [install/ARCH_INSTALL.md](../install/ARCH_INSTALL.md) and
+[Fresh machine, in order](#fresh-machine-in-order) from a blank disk, with
+[SECURE-BOOT.md](SECURE-BOOT.md) in Setup Mode
+([ADR 0032](adr/0032-vm-rehearsal-before-merge.md)). A VM can't test NVIDIA, the panel,
+TLP or the Z16 overlay. It does test partitioning, the package lists,
+`system/apply`, chezmoi, the first login, theming and enrolling our own keys.
+
+**Recovery first.** The rehearsal touches only `~/.local/share/anubis-vm/` and
+two host packages. **Ctrl+Alt+G** releases the keyboard and mouse from the VM
+window. A hung VM: `pkill -f anubis-vm/OVMF`. Inside the VM window, don't press
+Ctrl+Alt+Delete or Ctrl+Alt+F*n*: the host may act on them (its power menu, or a
+switch to a host tty). For a guest tty, press Ctrl+Alt+2 (QEMU monitor), type
+`sendkey ctrl-alt-f2`, then press Ctrl+Alt+1 to go back.
+
+### Host setup (temporary)
+
+`sudo pacman -S --needed qemu-desktop edk2-ovmf` (not in `packages/`: removed
+after the run). Check: `pacman -Q qemu-desktop edk2-ovmf` prints both.
+
+```sh
+VM=~/.local/share/anubis-vm
+mkdir $VM && chattr +C $VM && cd $VM     # new and empty: no copy-on-write for the disk
+curl -fLO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso
+curl -fLO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso.sig
+pacman-key -v archlinux-x86_64.iso.sig   # checked against pacman's keyring; no ~/.gnupg
+qemu-img create -f qcow2 disk.qcow2 80G
+cp /usr/share/edk2/x64/OVMF_VARS.4m.fd .
+lsattr -d $VM
+```
+
+Check: `pacman-key` prints `Good signature`, and `lsattr` shows `C`.
+
+The launcher (extra arguments are passed through, for example `-cdrom`):
+
+```sh
+cat > $VM/run <<'RUN'
+#!/bin/sh
+# Anubis rehearsal VM: q35 + SMM, Secure Boot OVMF, NVMe disk, virgl display.
+VM=$HOME/.local/share/anubis-vm
+exec qemu-system-x86_64 \
+  -machine q35,smm=on -accel kvm -cpu host -smp 4 -m 8G \
+  -global driver=cfi.pflash01,property=secure,value=on \
+  -drive if=pflash,format=raw,unit=0,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd \
+  -drive if=pflash,format=raw,unit=1,file="$VM/OVMF_VARS.4m.fd" \
+  -drive if=none,id=d0,format=qcow2,discard=unmap,file="$VM/disk.qcow2" \
+  -device nvme,serial=anubisvm,drive=d0 \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n0,romfile= \
+  -device virtio-vga-gl -display gtk,gl=on \
+  -device virtio-keyboard-pci -device virtio-tablet-pci \
+  -audiodev pipewire,id=a0 -device intel-hda -device hda-duplex,audiodev=a0 \
+  -device virtio-rng-pci "$@"
+RUN
+chmod +x $VM/run
+```
+
+Why these options:
+- `smm=on` and the `secure` pflash: the Secure Boot firmware requires SMM
+  (`requires-smm` in `/usr/share/qemu/firmware/50-edk2-ovmf-x86_64-secure-4m.json`).
+  The VARS template holds no keys, so the VM starts in **Setup Mode**: nothing is
+  enforced, which stands in for Phase 0's "Secure Boot off".
+- `nvme`: the disk is `/dev/nvme0n1`, so Phase 2's `${DISK}p1` lines run as written.
+- `romfile=`: no iPXE option ROM, which our keys would refuse once Secure Boot is on.
+- `-cpu host`: the guest sees the host's Intel CPU, so `chezmoi init` defaults to `cpu=intel`.
+- `hostfwd` (127.0.0.1 only): SSH from the host, so the guide's commands can be pasted.
+
+Checked on qemu-desktop 11.1.4 and edk2-ovmf 202611: the devices are listed in
+`qemu-system-x86_64 -device help`, and the same line with `-display none` booted
+the firmware without errors. Not tested before the run: `virtio-vga-gl` with
+`gtk,gl=on`. If the window stays black, replace them with `-device virtio-vga`.
+
+**Pasting commands.** In the live ISO run `passwd` (root password), then from a
+host terminal:
+`ssh -p 2222 -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no root@127.0.0.1`
+(this writes nothing to `~/.ssh`). On the installed system, `sudo systemctl start sshd`
+(not `enable`) and log in as your user the same way.
+
+**Checkpoints.** Only with the VM powered off, in a shell where `VM` is set as above. Each one saves the disk
+(an internal qcow2 snapshot) and the firmware variables:
+
+```sh
+snap() { qemu-img snapshot -c "$1" $VM/disk.qcow2 && cp $VM/OVMF_VARS.4m.fd "$VM/vars-$1.fd"; }
+back() { qemu-img snapshot -a "$1" $VM/disk.qcow2 && cp "$VM/vars-$1.fd" $VM/OVMF_VARS.4m.fd; }
+qemu-img snapshot -l $VM/disk.qcow2
+```
+
+### The run: ARCH_INSTALL with these deviations, and only these
+
+Start with `$VM/run -cdrom $VM/archlinux-x86_64.iso` and boot the ISO's first entry.
+
+| where | ARCH_INSTALL says | in the VM |
+|---|---|---|
+| Phase 0 | Secure Boot off | nothing to do (Setup Mode) |
+| Phase 1 | `iwctl …` | skip: the network is wired. `ping` and `timedatectl` as written |
+| Phase 2 | `sgdisk -n2:0:-500G …` | `sgdisk -n2:0:-8G -t2:8300 -c2:archroot $DISK` (80 G disk; `/games` gets 8 G) |
+| Phase 3 | `R=…/dotfiles/main/packages` | `R=https://raw.githubusercontent.com/ahmeddkhatib/dotfiles/restructure/packages` |
+| Phase 4 end | `reboot` | `poweroff`, then on the host `snap base` and `$VM/run` (no `-cdrom`) |
+| Phase 5 | `nmcli --ask device wifi connect …` | skip (wired comes up by itself) |
+| Phase 5 | `chezmoi init https://…` | `chezmoi init --branch restructure --promptDefaults --promptChoice 'GPU=intel' --promptBool 'Laptop=false' https://github.com/ahmeddkhatib/dotfiles.git` |
+| Phase 7 | `reboot` (first login) | `poweroff`, `snap pre-login`, `$VM/run` |
+
+Everything else is run as written, including the user name. Two results are
+expected and are not failures: `system/apply` installs only `system/common`
+(generic), and `bluetooth.service` is skipped, because the VM has no adapter
+(`ConditionPathIsDirectory=/sys/class/bluetooth`). Before typing SUPER keys,
+press Ctrl+Alt+G so the VM window has the keyboard.
+
+After the first login: [Fresh machine, in order](#fresh-machine-in-order),
+items 1 to 4 (5 shows on the next boot; 6 to 8 don't apply to a VM).
+
+### Secure Boot in the VM
+
+`poweroff`, then `snap pre-sb`, then `$VM/run`. Follow [SECURE-BOOT.md](SECURE-BOOT.md),
+Setup, with these differences:
+
+1. The VM is already in Setup Mode. Check as written: `sudo sbctl status`.
+2. As written (`grub-install` twice, then reboot once).
+3. As written, including `-m`. The VM has no TPM. If `sbctl enroll-keys -m`
+   refuses, paste its message. Don't add `--yes-this-might-brick-my-machine`.
+4. `systemctl reboot --firmware-setup` opens OVMF's menu: Device Manager → Secure
+   Boot Configuration. If "Attempt Secure Boot" is unchecked, check it, then F10
+   and Reset. (I haven't seen this screen in this OVMF build; write down what it shows.)
+5. Skip: the VM's keys are thrown away.
+
+Check as written: `sbctl status` and `bootctl status | grep 'Secure Boot'` (no
+`nvidia-smi`). Then the negative test from "Booting a rescue USB": `poweroff`,
+`$VM/run -cdrom $VM/archlinux-x86_64.iso`, press Esc at the logo, Boot Manager →
+the DVD-ROM entry. Expected: the ISO is refused (it isn't signed by our keys or
+Microsoft's).
+
+### Results to paste back
+
+```text
+VM rehearsal <date>; ISO <archlinux-YYYY.MM.DD>; restructure @ <git -C ~/.local/share/chezmoi rev-parse --short HEAD>
+P1  fw_platform_size / ping:
+P2  findmnt -R /mnt (6 btrfs + /efi + /games):
+P3  pacstrap.lst count (18) / fstab without subvolid:
+P4  locale-gen / multilib synced / visudo -c / rootflags + GRUB entry + both .efi / service symlinks:
+    first boot from the disk reaches the tty login:
+P5  paru --version / execute-template line / paru -S errors / audit (comm) output:
+P6  system/apply last line / follow-ups run / grep -c overlayfs / timeshift --list + "Found snapshot":
+P7  chezmoi diff after apply / wallpapers in all 3 folders / lock screen + password:
+DoD systemctl --failed / systemctl --user --failed / hyprctl configerrors / theme-get
+    chezmoi verify; echo $? / system/apply last line / swapon --show / ls -A ~
+SB  sbctl status before / sbctl verify / sbctl status after / bootctl line / ISO refused?
+Anything that differed from the page: the command, its output, the phase.
+```
+
+For each failure: a commit `<area>: <fix> (R20)`, then a retry from the
+nearest checkpoint (`back base`, `back pre-login` or `back pre-sb`).
+
+### Undo
+
+```sh
+rm -rf ~/.local/share/anubis-vm
+sudo pacman -Rns qemu-desktop edk2-ovmf
+```
+
+Check: `pacman -Q qemu-desktop edk2-ovmf` reports both as not found.

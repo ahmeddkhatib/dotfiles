@@ -70,7 +70,7 @@ Why: records <the decision in one line>.
 | [0021](0021-odoo-dotnet-neovim.md) | The Odoo and .NET Neovim setup is in the repo; Odoo lives in `~/Projects/odoo` | accepted, 2026-11-29 |
 | [0022](0022-dotnet-kept.md) | .NET stays, and its environment lines with it | accepted, as built |
 | [0023](0023-qt6ct-dropped.md) | qt6ct dropped | accepted, 2026-11-29 |
-| [0024](0024-vm-rehearsal-later.md) | VM rehearsal: a checklist now, the run later | accepted, 2026-11-29 |
+| [0024](0024-vm-rehearsal-later.md) | VM rehearsal: a checklist now, the run later | superseded by 0032 |
 | [0025](0025-screenshots.md) | Screenshots: Ahmed takes them; placeholder names stay | accepted, 2026-11-29 |
 | [0026](0026-no-off-machine-backup-yet.md) | Off-machine backup: not now | accepted, 2026-11-30 |
 | [0027](0027-wall-set-full-reload.md) | `wall-set` keeps the full `hyprctl reload` | accepted, 2026-11-30 |
@@ -78,3 +78,4 @@ Why: records <the decision in one line>.
 | [0029](0029-why-lines-and-comment-lint.md) | Every file has a Why; comments stay 1 to 3 lines; lint enforces both | accepted, 2026-11-30 |
 | [0030](0030-repo-rules-in-docs.md) | The repo rules live in docs/CONTRIBUTING.md; .claude/CLAUDE.md imports them | accepted, 2026-12-07 |
 | [0031](0031-pcie-aspm-force-on-z16.md) | The Z16 boots with `pcie_aspm=force`, so the NVMe link reaches L1.2 | accepted, 2026-12-15 |
+| [0032](0032-vm-rehearsal-before-merge.md) | The VM rehearsal runs before `restructure` merges, with Secure Boot | accepted, 2026-12-16 |

@@ -6,7 +6,7 @@ Why: records that the VM rebuild rehearsal is deferred, and what that leaves unp
 -->
 # 0024. VM rehearsal: a checklist now, the run later
 
-- Status: accepted 2026-11-29 (DECISIONS R20 "Later"; PROGRESS: checklist only)
+- Status: superseded by 0032 (was: accepted 2026-11-29, DECISIONS R20 "Later"; PROGRESS: checklist only)
 - Related: 0010
 
 ## Context
