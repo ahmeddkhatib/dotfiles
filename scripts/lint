@@ -139,6 +139,49 @@ said=$(grep -oE '[0-9]+ short scripts' README.md | grep -oE '^[0-9]+')
 [[ $said == "$bins" ]] || bad "README says ${said:-?} short scripts, home/dot_local/bin has $bins"
 echo "   AUR $aur, scripts $bins"
 
+section "generated files: only create_ seeds with the banner are tracked"
+# Generated = matugen's outputs + what scripts write (below). A plain managed
+# file there would make chezmoi apply overwrite the wallpaper's colours.
+extra_generated=(
+    .config/waybar/accents-end.css   # wall-set 2b
+)
+mapfile -t hf < <(printf '%s\n' "${files[@]}" | grep '^home/' | grep -vE '(^|/)\.chezmoi')
+chezmoi --source "$root/home" --config "$tmp/z16-hybrid-intel-nvidia-true.toml" \
+    --persistent-state "$tmp/state.boltdb" --cache "$tmp/cache" --destination /D \
+    target-path "${hf[@]/#/$root/}" >"$tmp/targets" || bad "chezmoi target-path"
+printf '%s\n' "${hf[@]}" >"$tmp/sources"
+python3 -I - "$tmp/sources" "$tmp/targets" "${extra_generated[@]}" <<'EOF' || fail=1
+import fnmatch, os, posixpath, subprocess, sys, tomllib
+BANNER = '██████╗░░█████╗░  ███╗░░██╗░█████╗░████████╗'   # "DO NOT EDIT", line 1
+src = open(sys.argv[1]).read().split('\n')[:-1]
+tgt = [t.removeprefix('/D/') for t in open(sys.argv[2]).read().split('\n')[:-1]]
+mdir = 'home/private_dot_config/matugen'
+cfg = tomllib.load(open(f'{mdir}/config.toml', 'rb'))['templates']
+gen = {posixpath.normpath(posixpath.join('.config/matugen', t['output_path'])) for t in cfg.values()}
+gen |= set(sys.argv[3:])
+rc = 0
+def fail(m):
+    global rc; print(f'FAIL {m}'); rc = 1
+has = lambda f: BANNER in open(f, encoding='utf-8').read()
+if len(src) != len(tgt): fail(f'target-path gave {len(tgt)} paths for {len(src)} files')
+for s, t in zip(src, tgt):
+    if t not in gen: continue
+    if not os.path.basename(s).startswith('create_'): fail(f'{s}: generated file ~/{t} tracked as a managed file (seed it with create_)')
+    elif not has(s): fail(f'{s}: seed without the DO NOT EDIT banner')
+for t in cfg.values():
+    p = posixpath.normpath(posixpath.join(mdir, t['input_path']))
+    if not has(p): fail(f'{p}: matugen template without the DO NOT EDIT banner')
+# Matched against "/" + path, so */x also matches at the repo root.
+junk = ['*/__pycache__/*', '*.pyc', '*.orig', '*.rej', '*.pacnew', '*.pacsave', '*.anubis-bak',
+        '*/.zcompdump*', '*.zwc', '*.boltdb', '*.swp', '*~', '/.github/assets/*.mp4']
+for f in subprocess.run(['git', 'ls-files'], capture_output=True, text=True, check=True).stdout.split('\n'):
+    if f and any(fnmatch.fnmatch('/' + f, j) for j in junk):
+        fail(f'{f}: build or runtime artefact tracked')
+seeds = sum(1 for s, t in zip(src, tgt) if t in gen)
+print(f'   {len(gen)} generated paths, {seeds} seeds, {len(cfg)} templates')
+sys.exit(rc)
+EOF
+
 section "relative links in Markdown"
 n=0
 for f in "${files[@]}"; do
