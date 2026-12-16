@@ -110,7 +110,7 @@ and the lock screen keep Mocha neutrals in every theme. Full pipeline:
 
 ```mermaid
 flowchart LR
-    pick[SUPER+Shift+W wall-pick<br>SUPER+Alt+arrows wall-step<br>SUPER+Shift+T theme-pick → theme-set] --> ws[wall-set]
+    pick[SUPER+Shift+W wall-pick<br>SUPER+Alt+Left/Right wall-step<br>SUPER+Shift+T theme-pick → theme-set] --> ws[wall-set]
     pal[themes/&lt;id&gt;/palette.json<br>neutrals] --> mg
     img[wallpaper image<br>accents] --> mg
     ws --> awww[awww: show the image]
